@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="${0:A:h}"
 MODEL="${OLLAMA_MODEL:-qwen2.5-coder:7b}"
+VISION_MODEL="${OLLAMA_VISION_MODEL:-moondream:1.8b}"
 
 echo "KiCad Local Agent setup"
 echo "======================="
@@ -47,6 +48,16 @@ if ! ollama list | awk 'NR > 1 {print $1}' | grep -Fxq "$MODEL"; then
     ollama pull "$MODEL"
   else
     echo "Skipped. Install a model later with: ollama pull $MODEL"
+  fi
+fi
+
+if ! ollama list | awk 'NR > 1 {print $1}' | grep -Fxq "$VISION_MODEL"; then
+  echo "Optional schematic-image model is not installed: $VISION_MODEL"
+  read "answer?Download the free vision model now? [y/N] "
+  if [[ "$answer" == [Yy]* ]]; then
+    ollama pull "$VISION_MODEL"
+  else
+    echo "PNG interpretation will remain unavailable until: ollama pull $VISION_MODEL"
   fi
 fi
 

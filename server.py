@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import base64
 import shutil
 import threading
 import urllib.error
@@ -17,6 +18,7 @@ from pathlib import Path
 
 from kicad_agent.artifacts import package_project as package_project_to, safe_path
 from kicad_agent.generator import clean_name, create_viewable_project
+from kicad_agent.evidence import fetch_page, search_web
 from kicad_agent.validator import run_command, validate as validate_with
 
 
@@ -30,7 +32,7 @@ KICAD_CANDIDATES = [
     "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli",
 ]
 KICAD = next((Path(p) for p in KICAD_CANDIDATES if p and Path(p).is_file()), None)
-MAX_BODY = 1_000_000
+MAX_BODY = 8_000_000
 MAX_TOOL_STEPS = 8
 MAX_READ = 12_000
 JOBS: dict[str, dict] = {}
@@ -59,14 +61,20 @@ Rules:
 - With a small local model, prefer a small accurate change over broad speculative redesign.
 """
 
-SPEC_PROMPT = """Convert the hardware request into a conservative KiCad design brief.
+SPEC_PROMPT = """Convert the hardware request and supplied evidence into a conservative KiCad design brief.
 Return exactly one JSON object with these keys: project_name, summary,
-requirements, components, connections, assumptions, unresolved_questions.
+requirements, components, connections, assumptions, unresolved_questions, evidence.
 components must be an array of objects with ref, value, footprint and status.
 connections must be an array of objects with from, to and net. Use null for an
 unknown footprint and status=unverified. Never invent a pinout, rating,
-footprint, manufacturer part number, or completed circuit. This JSON guides a
-human review; it is not proof of electrical correctness."""
+footprint, manufacturer part number, or completed circuit. Every factual circuit
+claim must point to a supplied evidence URL or schematic-image observation.
+If evidence is insufficient, put precise requests in unresolved_questions."""
+
+VISION_PROMPT = """Read this schematic image conservatively. Return JSON with
+visible_components, visible_net_labels, visible_connections, unreadable_areas,
+and questions. Transcribe only what is legible. Never infer hidden connections,
+pin numbers, values, or part numbers."""
 
 
 def json_request(url: str, payload: dict | None = None, timeout: int = 600) -> dict:
@@ -182,13 +190,44 @@ def run_new_project(job_id: str, model: str, prompt: str, options: dict) -> None
     }
     spec = fallback_spec
     model_warning = None
+    evidence = {"search_results": [], "pages": [], "image_analysis": None, "errors": []}
     try:
-        update_job(job_id, status="running", step=1, phase="Creating structured design brief")
+        update_job(job_id, status="running", step=1, phase="Researching circuit evidence")
+        for url in list(options.get("reference_urls") or [])[:5]:
+            try:
+                evidence["pages"].append(fetch_page(str(url)))
+            except Exception as exc:
+                evidence["errors"].append(f"{url}: {exc}")
+        if options.get("web_research", True):
+            try:
+                evidence["search_results"] = search_web(prompt + " schematic circuit datasheet", 5)
+            except Exception as exc:
+                evidence["errors"].append(f"web search: {exc}")
+        image = options.get("schematic_image") or {}
+        if image.get("data"):
+            try:
+                vision_model = str(options.get("vision_model") or "moondream:1.8b")
+                raw = str(image["data"]).split(",", 1)[-1]
+                base64.b64decode(raw, validate=True)
+                vision = json_request(f"{OLLAMA}/api/chat", {
+                    "model": vision_model,
+                    "messages": [{"role": "user", "content": VISION_PROMPT, "images": [raw]}],
+                    "stream": False,
+                    "options": {"temperature": 0.0, "num_ctx": 4096, "num_predict": 1024},
+                }, timeout=120)
+                content = vision.get("message", {}).get("content", "")
+                try:
+                    evidence["image_analysis"] = extract_json(content)
+                except Exception:
+                    evidence["image_analysis"] = {"transcription": content}
+            except Exception as exc:
+                evidence["errors"].append(f"schematic image analysis: {exc}")
+        update_job(job_id, status="running", step=2, phase="Creating evidence-backed netlist brief")
         response = json_request(f"{OLLAMA}/api/chat", {
             "model": model,
             "messages": [
                 {"role": "system", "content": SPEC_PROMPT},
-                {"role": "user", "content": prompt},
+                {"role": "user", "content": prompt + "\n\nEVIDENCE:\n" + json.dumps(evidence)[:30_000]},
             ],
             "stream": False,
             "format": "json",
@@ -199,7 +238,8 @@ def run_new_project(job_id: str, model: str, prompt: str, options: dict) -> None
             spec = {**fallback_spec, **candidate}
     except Exception as exc:
         model_warning = f"The local model did not finish the design brief: {exc}"
-    update_job(job_id, status="running", step=2, phase="Writing native KiCad files")
+    spec["research"] = evidence
+    update_job(job_id, status="running", step=3, phase="Writing native KiCad files")
     create_viewable_project(
         project,
         str(options.get("project_name") or spec.get("project_name") or "KiCad_Project"),
@@ -209,19 +249,19 @@ def run_new_project(job_id: str, model: str, prompt: str, options: dict) -> None
         float(options.get("height", 50)),
         spec,
     )
-    update_job(job_id, status="running", step=3, phase="Parsing files with KiCad")
+    update_job(job_id, status="running", step=4, phase="Parsing files with KiCad")
     manifest = validate(project)
     limitations = [
-        "This artifact is a native, viewable KiCad starter—not a completed circuit.",
+        "This artifact is an evidence-backed KiCad review starter—not yet a completed circuit.",
         "Verified components and connectivity must be added before manufacture.",
     ]
     if model_warning:
         limitations.insert(0, model_warning)
     download = package_project(job_id, project)
     update_job(
-        job_id, status="complete", step=3, phase="Artifact ready", log=[],
+        job_id, status="complete", step=4, phase="Artifact ready", log=[],
         final={
-            "summary": "Created a native KiCad project with schematic, PCB outline, project file, design brief, and validation reports.",
+            "summary": "Created an evidence-backed KiCad review project with research, schematic-image observations, design brief, and validation reports.",
             "limitations": limitations,
             "validation": manifest.get("status", "not_run"),
         },

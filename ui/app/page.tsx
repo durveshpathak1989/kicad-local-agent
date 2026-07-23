@@ -30,6 +30,8 @@ export default function Home() {
   const [layers, setLayers] = useState("2");
   const [width, setWidth] = useState("50");
   const [height, setHeight] = useState("50");
+  const [referenceUrls, setReferenceUrls] = useState("");
+  const [schematicImage, setSchematicImage] = useState<{ name: string; data: string } | null>(null);
   const [prompt, setPrompt] = useState(
     "Create a microcontroller sensor board. Document the supply voltage, required connectors, programming interface, component questions, and unresolved pin assignments. Do not invent footprints or pinouts."
   );
@@ -64,7 +66,12 @@ export default function Home() {
     const response = await fetch(`${API}/api/jobs`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model, prompt, mode, project_name: projectName, layers: Number(layers), width: Number(width), height: Number(height) }),
+      body: JSON.stringify({
+        model, prompt, mode, project_name: projectName, layers: Number(layers),
+        width: Number(width), height: Number(height), web_research: true,
+        reference_urls: referenceUrls.split(/\s+/).filter(Boolean),
+        schematic_image: schematicImage,
+      }),
     });
     const data = await response.json();
     if (!response.ok) {
@@ -107,6 +114,22 @@ export default function Home() {
             <label>Board height (mm)<input type="number" min="10" max="300" value={height} onChange={(event) => setHeight(event.target.value)} /></label>
           </div>
           <textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} aria-label="KiCad design request" />
+          <div className="evidence-grid">
+            <label>Reference URLs (one per line)
+              <textarea className="source-input" value={referenceUrls} onChange={(event) => setReferenceUrls(event.target.value)} placeholder="https://manufacturer.example/datasheet" />
+            </label>
+            <label>Schematic PNG/JPEG
+              <input type="file" accept="image/png,image/jpeg" onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (!file) return setSchematicImage(null);
+                if (file.size > 5_000_000) return setMessage("Schematic image must be smaller than 5 MB");
+                const reader = new FileReader();
+                reader.onload = () => setSchematicImage({ name: file.name, data: String(reader.result) });
+                reader.readAsDataURL(file);
+              }} />
+              <small>{schematicImage ? `${schematicImage.name} ready for local vision analysis` : "Use a clear, high-resolution schematic export"}</small>
+            </label>
+          </div>
           <div className="controls">
             <label>Local model
               <select value={model} onChange={(event) => setModel(event.target.value)}>
@@ -117,7 +140,7 @@ export default function Home() {
               {busy ? "Agent working…" : "Generate review project"}
             </button>
           </div>
-          <p className="status-line">{message}</p>
+          <p className="status-line">{message}. Web sources are fetched locally; images stay on this Mac and are sent only to Ollama.</p>
         </div>
 
         <aside className="panel health">

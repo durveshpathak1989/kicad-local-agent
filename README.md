@@ -42,6 +42,12 @@ It intentionally leaves the circuit unpopulated until component pinouts,
 footprints, ratings, and connections are verified. It is an editable engineering
 starter, not an automatically completed PCB.
 
+For circuit synthesis, provide manufacturer/datasheet HTTPS URLs and, when
+available, a clear schematic PNG or JPEG. The local pipeline performs a bounded
+web search, records source evidence, and uses the optional `moondream:1.8b`
+Ollama vision model to transcribe visible components and connections. It records
+unreadable or unsupported details as questions instead of inventing them.
+
 ## Manual dependency setup
 
 ```sh
