@@ -1,0 +1,9 @@
+runs/
+*.log
+.DS_Store
+__pycache__/
+*.pyc
+ui/.wrangler/
+ui/.next/
+ui/dist/
+ui/node_modules/
