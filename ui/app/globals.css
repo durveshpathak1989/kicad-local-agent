@@ -48,6 +48,7 @@ button:disabled { opacity:.45; cursor:not-allowed; }
 .state { font:700 11px var(--font-geist-mono); text-transform:uppercase; padding:7px 10px; border-radius:100px; background:#eee; }
 .state.complete { background:#dff2e7; color:var(--green); }
 .state.failed { background:#fbe2dc; color:#9a341f; }
+.state.needs_input { background:#fff0c7; color:#7a5511; }
 .progress { height:7px; border-radius:10px; overflow:hidden; background:#e6e5de; }
 .progress span { display:block; height:100%; background:var(--green); transition:width .5s ease; }
 .timeline { margin:18px 0; display:grid; gap:8px; }

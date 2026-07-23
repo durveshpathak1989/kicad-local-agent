@@ -10,7 +10,7 @@ type Status = {
 
 type Job = {
   id: string;
-  status: "queued" | "running" | "complete" | "failed";
+  status: "queued" | "running" | "complete" | "failed" | "needs_input";
   step: number;
   phase?: string;
   log: Array<{ step: number; tool: string; ok: boolean }>;
@@ -18,6 +18,7 @@ type Job = {
   final?: { summary?: string; limitations?: string[]; validation?: string };
   validation?: { status: string };
   download?: string;
+  questions?: string[];
 };
 
 const API = "http://127.0.0.1:8765";
@@ -53,7 +54,7 @@ export default function Home() {
   useEffect(() => { void refreshStatus(); }, []);
 
   useEffect(() => {
-    if (!job || job.status === "complete" || job.status === "failed") return;
+    if (!job || job.status === "complete" || job.status === "failed" || job.status === "needs_input") return;
     const timer = window.setInterval(async () => {
       const response = await fetch(`${API}/api/jobs/${job.id}`);
       setJob(await response.json());
@@ -161,6 +162,7 @@ export default function Home() {
           {!job.log?.length && <p>{job.phase ?? "Preparing the isolated workspace…"}</p>}
         </div>
         {job.error && <p className="error">{job.error}</p>}
+        {job.questions?.length ? <div className="summary"><strong>Information required</strong>{job.questions.map((question) => <p key={question}>• {question}</p>)}</div> : null}
         {job.final?.summary && <div className="summary"><strong>Agent summary</strong><p>{job.final.summary}</p><p>Final KiCad validation: <b>{job.validation?.status ?? "not run"}</b></p>{job.final.limitations?.map((item) => <p key={item}>• {item}</p>)}</div>}
         {job.download && <a className="download" href={`${API}${job.download}`}>Download KiCad project ZIP</a>}
       </section>}

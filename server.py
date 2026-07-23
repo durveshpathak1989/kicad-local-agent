@@ -20,6 +20,7 @@ from kicad_agent.artifacts import package_project as package_project_to, safe_pa
 from kicad_agent.generator import clean_name, create_viewable_project
 from kicad_agent.evidence import fetch_page, search_web
 from kicad_agent.quality import inspect_content
+from kicad_agent.schematic_engine import build_schematic
 from kicad_agent.validator import run_command, validate as validate_with
 
 
@@ -65,8 +66,9 @@ Rules:
 SPEC_PROMPT = """Convert the hardware request and supplied evidence into a conservative KiCad design brief.
 Return exactly one JSON object with these keys: project_name, summary,
 requirements, components, connections, assumptions, unresolved_questions, evidence.
-components must be an array of objects with ref, value, footprint and status.
-connections must be an array of objects with from, to and net. Use null for an
+components must be an array of objects with ref, lib_id, value, footprint and status.
+lib_id must be an installed KiCad Library:Symbol identifier backed by evidence.
+connections must contain from and to objects, each with ref and exact pin, plus net. Use null for an
 unknown footprint and status=unverified. Never invent a pinout, rating,
 footprint, manufacturer part number, or completed circuit. Every factual circuit
 claim must point to a supplied evidence URL or schematic-image observation.
@@ -260,12 +262,12 @@ def run_new_project(job_id: str, model: str, prompt: str, options: dict) -> None
             "model": model,
             "messages": [
                 {"role": "system", "content": SPEC_PROMPT},
-                {"role": "user", "content": prompt + "\n\nEVIDENCE:\n" + json.dumps(evidence)[:30_000]},
+                {"role": "user", "content": prompt + "\n\nEVIDENCE:\n" + json.dumps(evidence)[:8_000]},
             ],
             "stream": False,
             "format": "json",
-            "options": {"temperature": 0.05, "num_ctx": 8192, "num_predict": 2048},
-        }, timeout=90)
+            "options": {"temperature": 0.05, "num_ctx": 4096, "num_predict": 1024},
+        }, timeout=120)
         candidate = extract_json(response.get("message", {}).get("content", ""))
         if isinstance(candidate, dict):
             spec = {**fallback_spec, **candidate}
@@ -282,6 +284,15 @@ def run_new_project(job_id: str, model: str, prompt: str, options: dict) -> None
         float(options.get("height", 50)),
         spec,
     )
+    synthesis = None
+    try:
+        verified = [item for item in spec.get("components", []) if item.get("status") == "verified"]
+        if verified and spec.get("connections"):
+            spec_for_cad = {**spec, "components": verified}
+            name = clean_name(str(options.get("project_name") or spec.get("project_name") or "KiCad_Project"))
+            synthesis = build_schematic(spec_for_cad, project / f"{name}.kicad_sch")
+    except Exception as exc:
+        model_warning = f"Generic schematic synthesis stopped: {exc}"
     update_job(job_id, status="running", step=4, phase="Parsing files with KiCad")
     manifest = validate(project)
     limitations = [
@@ -290,9 +301,21 @@ def run_new_project(job_id: str, model: str, prompt: str, options: dict) -> None
     ]
     if model_warning:
         limitations.insert(0, model_warning)
+    if synthesis is None:
+        update_job(
+            job_id, status="needs_input", step=4, phase="Engineering evidence required", log=[],
+            synthesis=None, validation=manifest,
+            final={
+                "summary": "No circuit artifact was released because the pin-level design was not sufficiently verified.",
+                "limitations": limitations,
+                "validation": "not_applicable",
+            },
+            questions=spec.get("unresolved_questions") or fallback_spec["unresolved_questions"],
+        )
+        return
     download = package_project(job_id, project)
     update_job(
-        job_id, status="complete", step=4, phase="Artifact ready", log=[],
+        job_id, status="complete", step=4, phase="Artifact ready", log=[], synthesis=synthesis,
         final={
             "summary": "Created an evidence-backed KiCad review project with research, schematic-image observations, design brief, and validation reports.",
             "limitations": limitations,

@@ -23,6 +23,10 @@ command -v ollama >/dev/null 2>&1 || brew install ollama
 command -v node >/dev/null 2>&1 || brew install node
 command -v python3 >/dev/null 2>&1 || brew install python
 
+echo "Installing the generic KiCad schematic engine..."
+python3 -m venv "$SCRIPT_DIR/.venv"
+"$SCRIPT_DIR/.venv/bin/python" -m pip install -r "$SCRIPT_DIR/requirements.txt"
+
 if [[ ! -x "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli" ]] && ! command -v kicad-cli >/dev/null 2>&1; then
   brew install --cask kicad
 fi

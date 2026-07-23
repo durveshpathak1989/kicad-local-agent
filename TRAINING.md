@@ -32,4 +32,12 @@ Automatic symbol placement, verified pin-level connectivity, footprint
 assignment, component placement, routing, planes, impedance control, BOM/CPL,
 and production qualification remain future curriculum stages. Each stage needs
 deterministic generators and tests before the interface may claim support.
+# Generic synthesis backend
+
+The agent now uses a pin-level intermediate representation (IR) and
+`kicad-sch-api` to create arbitrary installed KiCad symbols and wire exact pin
+pairs. A model response is eligible for synthesis only when every component has
+a verified `Library:Symbol`, footprint, reference, and every connection has
+exact source/destination pin numbers. Missing information becomes a question;
+saved sensor-board recipes are not substituted for unrelated requests.
 
