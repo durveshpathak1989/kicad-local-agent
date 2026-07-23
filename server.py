@@ -7,16 +7,17 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import threading
-import time
 import urllib.error
 import urllib.request
 import uuid
-import zipfile
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+from kicad_agent.artifacts import package_project as package_project_to, safe_path
+from kicad_agent.generator import clean_name, create_viewable_project
+from kicad_agent.validator import run_command, validate as validate_with
 
 
 ROOT = Path(__file__).resolve().parent
@@ -30,8 +31,8 @@ KICAD_CANDIDATES = [
 ]
 KICAD = next((Path(p) for p in KICAD_CANDIDATES if p and Path(p).is_file()), None)
 MAX_BODY = 1_000_000
-MAX_TOOL_STEPS = 16
-MAX_READ = 45_000
+MAX_TOOL_STEPS = 8
+MAX_READ = 12_000
 JOBS: dict[str, dict] = {}
 LOCK = threading.Lock()
 
@@ -41,7 +42,7 @@ Your response MUST be one JSON object and no markdown.
 
 Available responses:
 {"action":"tool","tool":"list_files","args":{}}
-{"action":"tool","tool":"read_file","args":{"path":"relative/path","start":0,"limit":45000}}
+{"action":"tool","tool":"read_file","args":{"path":"relative/path","start":0,"limit":12000}}
 {"action":"tool","tool":"search_text","args":{"query":"literal text","glob":"*.kicad_sch"}}
 {"action":"tool","tool":"replace_text","args":{"path":"relative/path","old":"exact text","new":"replacement","count":1}}
 {"action":"tool","tool":"write_file","args":{"path":"relative/path","content":"complete UTF-8 text"}}
@@ -58,21 +59,21 @@ Rules:
 - With a small local model, prefer a small accurate change over broad speculative redesign.
 """
 
+SPEC_PROMPT = """Convert the hardware request into a conservative KiCad design brief.
+Return exactly one JSON object with these keys: project_name, summary,
+requirements, components, connections, assumptions, unresolved_questions.
+components must be an array of objects with ref, value, footprint and status.
+connections must be an array of objects with from, to and net. Use null for an
+unknown footprint and status=unverified. Never invent a pinout, rating,
+footprint, manufacturer part number, or completed circuit. This JSON guides a
+human review; it is not proof of electrical correctness."""
+
 
 def json_request(url: str, payload: dict | None = None, timeout: int = 600) -> dict:
     data = None if payload is None else json.dumps(payload).encode()
     req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=timeout) as response:
         return json.loads(response.read())
-
-
-def safe_path(project: Path, relative: str) -> Path:
-    if not relative or relative.startswith(("/", "~")):
-        raise ValueError("A non-empty relative path is required")
-    resolved = (project / relative).resolve()
-    if project.resolve() not in resolved.parents and resolved != project.resolve():
-        raise ValueError("Path escapes the project workspace")
-    return resolved
 
 
 def copy_template(destination: Path) -> None:
@@ -95,36 +96,12 @@ def copy_template(destination: Path) -> None:
             shutil.copy2(source, destination / name)
 
 
-def run_command(args: list[str], cwd: Path, timeout: int = 180) -> dict:
-    completed = subprocess.run(args, cwd=cwd, text=True, capture_output=True, timeout=timeout)
-    return {
-        "exit_code": completed.returncode,
-        "stdout": completed.stdout[-8000:],
-        "stderr": completed.stderr[-8000:],
-    }
+def package_project(job_id: str, project: Path) -> str:
+    return package_project_to(job_id, project, RUNS)
 
 
 def validate(project: Path) -> dict:
-    if not KICAD:
-        return {"status": "not_run", "reason": "kicad-cli was not found"}
-    sch = next(project.glob("*.kicad_sch"), None)
-    pcb = next(project.glob("*.kicad_pcb"), None)
-    results = {}
-    if sch:
-        results["erc"] = run_command([
-            str(KICAD), "sch", "erc", "--severity-error", "--severity-warning",
-            "--exit-code-violations",
-            "-o", "ERC.rpt", str(sch),
-        ], project)
-    if pcb:
-        results["drc"] = run_command([
-            str(KICAD), "pcb", "drc", "--severity-error", "--severity-warning", "--all-track-errors",
-            "--schematic-parity", "--exit-code-violations", "-o", "DRC.rpt", str(pcb),
-        ], project)
-    status = "passed" if results and all(v["exit_code"] == 0 for v in results.values()) else "failed"
-    manifest = {"status": status, "kicad_cli": str(KICAD), "checks": results, "timestamp": time.time()}
-    (project / "VALIDATION.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    return manifest
+    return validate_with(project, KICAD)
 
 
 def tool_call(project: Path, name: str, args: dict) -> dict:
@@ -192,6 +169,66 @@ def update_job(job_id: str, **values) -> None:
         JOBS[job_id].update(values)
 
 
+def run_new_project(job_id: str, model: str, prompt: str, options: dict) -> None:
+    project = RUNS / job_id / "project"
+    fallback_spec = {
+        "project_name": options.get("project_name") or "KiCad_Local_Agent_Project",
+        "summary": prompt,
+        "requirements": [], "components": [], "connections": [],
+        "assumptions": ["A native, viewable KiCad starter was requested."],
+        "unresolved_questions": [
+            "Component pinouts, ratings, footprints, and connectivity require verification."
+        ],
+    }
+    spec = fallback_spec
+    model_warning = None
+    try:
+        update_job(job_id, status="running", step=1, phase="Creating structured design brief")
+        response = json_request(f"{OLLAMA}/api/chat", {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": SPEC_PROMPT},
+                {"role": "user", "content": prompt},
+            ],
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": 0.05, "num_ctx": 8192, "num_predict": 2048},
+        }, timeout=90)
+        candidate = extract_json(response.get("message", {}).get("content", ""))
+        if isinstance(candidate, dict):
+            spec = {**fallback_spec, **candidate}
+    except Exception as exc:
+        model_warning = f"The local model did not finish the design brief: {exc}"
+    update_job(job_id, status="running", step=2, phase="Writing native KiCad files")
+    create_viewable_project(
+        project,
+        str(options.get("project_name") or spec.get("project_name") or "KiCad_Project"),
+        prompt,
+        int(options.get("layers", 2)),
+        float(options.get("width", 50)),
+        float(options.get("height", 50)),
+        spec,
+    )
+    update_job(job_id, status="running", step=3, phase="Parsing files with KiCad")
+    manifest = validate(project)
+    limitations = [
+        "This artifact is a native, viewable KiCad starter—not a completed circuit.",
+        "Verified components and connectivity must be added before manufacture.",
+    ]
+    if model_warning:
+        limitations.insert(0, model_warning)
+    download = package_project(job_id, project)
+    update_job(
+        job_id, status="complete", step=3, phase="Artifact ready", log=[],
+        final={
+            "summary": "Created a native KiCad project with schematic, PCB outline, project file, design brief, and validation reports.",
+            "limitations": limitations,
+            "validation": manifest.get("status", "not_run"),
+        },
+        validation=manifest, download=download,
+    )
+
+
 def run_agent(job_id: str, model: str, prompt: str) -> None:
     project = RUNS / job_id / "project"
     try:
@@ -211,8 +248,8 @@ def run_agent(job_id: str, model: str, prompt: str) -> None:
                 "messages": messages,
                 "stream": False,
                 "format": "json",
-                "options": {"temperature": 0.1, "num_ctx": 32768},
-            })
+                "options": {"temperature": 0.1, "num_ctx": 8192, "num_predict": 2048},
+            }, timeout=90)
             content = response.get("message", {}).get("content", "")
             decision = extract_json(content)
             messages.append({"role": "assistant", "content": json.dumps(decision)})
@@ -232,16 +269,25 @@ def run_agent(job_id: str, model: str, prompt: str) -> None:
         if final is None:
             final = {"summary": "Agent reached its tool-step limit.", "limitations": ["Manual review is required."], "validation": "not_run"}
         manifest = validate(project)
-        archive = RUNS / job_id / f"kicad-project-{job_id[:8]}.zip"
-        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
-            for path in project.rglob("*"):
-                if path.is_file():
-                    bundle.write(path, Path("project") / path.relative_to(project))
+        download = package_project(job_id, project)
         update_job(job_id, status="complete", step=len(log), log=log[-50:], final=final,
                    baseline_validation=baseline, validation=manifest,
-                   download=f"/api/jobs/{job_id}/download")
+                   download=download)
     except Exception as exc:
-        update_job(job_id, status="failed", error=str(exc))
+        if project.exists() and any(project.glob("*.kicad_sch")) and any(project.glob("*.kicad_pcb")):
+            manifest = validate(project)
+            download = package_project(job_id, project)
+            update_job(
+                job_id, status="complete", error=str(exc), validation=manifest,
+                download=download,
+                final={
+                    "summary": "The model stopped early, so the intact viewable reference project was packaged instead of returning no result.",
+                    "limitations": ["The requested model edits were not completed.", str(exc)],
+                    "validation": manifest.get("status", "not_run"),
+                },
+            )
+        else:
+            update_job(job_id, status="failed", error=str(exc))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -302,11 +348,18 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length))
             prompt = str(payload.get("prompt", "")).strip()
             model = str(payload.get("model", "")).strip()
+            mode = str(payload.get("mode", "new"))
             if len(prompt) < 12 or not model:
                 raise ValueError("prompt and model are required")
             job_id = str(uuid.uuid4())
-            JOBS[job_id] = {"id": job_id, "status": "queued", "step": 0, "log": []}
-            threading.Thread(target=run_agent, args=(job_id, model, prompt), daemon=True).start()
+            JOBS[job_id] = {"id": job_id, "status": "queued", "step": 0, "phase": "Queued", "log": []}
+            if mode == "reference":
+                target = run_agent
+                args = (job_id, model, prompt)
+            else:
+                target = run_new_project
+                args = (job_id, model, prompt, payload)
+            threading.Thread(target=target, args=args, daemon=True).start()
             self._send(202, JOBS[job_id])
         except Exception as exc:
             self._send(400, {"error": str(exc)})

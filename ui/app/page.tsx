@@ -12,6 +12,7 @@ type Job = {
   id: string;
   status: "queued" | "running" | "complete" | "failed";
   step: number;
+  phase?: string;
   log: Array<{ step: number; tool: string; ok: boolean }>;
   error?: string;
   final?: { summary?: string; limitations?: string[]; validation?: string };
@@ -24,8 +25,13 @@ const API = "http://127.0.0.1:8765";
 export default function Home() {
   const [status, setStatus] = useState<Status | null>(null);
   const [model, setModel] = useState("");
+  const [mode, setMode] = useState<"new" | "reference">("new");
+  const [projectName, setProjectName] = useState("My_KiCad_Project");
+  const [layers, setLayers] = useState("2");
+  const [width, setWidth] = useState("50");
+  const [height, setHeight] = useState("50");
   const [prompt, setPrompt] = useState(
-    "Create a review copy of the ESP32 flight controller. Do not change connectivity. Add a DESIGN_NOTES.md file summarizing the USB/battery power isolation, ESC connector, Qwiic connector, debug interface, and first-article qualification requirements."
+    "Create a microcontroller sensor board. Document the supply voltage, required connectors, programming interface, component questions, and unresolved pin assignments. Do not invent footprints or pinouts."
   );
   const [job, setJob] = useState<Job | null>(null);
   const [message, setMessage] = useState("Connecting to local tools…");
@@ -58,7 +64,7 @@ export default function Home() {
     const response = await fetch(`${API}/api/jobs`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model, prompt }),
+      body: JSON.stringify({ model, prompt, mode, project_name: projectName, layers: Number(layers), width: Number(width), height: Number(height) }),
     });
     const data = await response.json();
     if (!response.ok) {
@@ -66,7 +72,7 @@ export default function Home() {
       return;
     }
     setJob(data);
-    setMessage("Ollama is inspecting the KiCad project");
+    setMessage(mode === "new" ? "Creating a structured design brief" : "Ollama is inspecting the reference project");
   }
 
   const busy = job?.status === "queued" || job?.status === "running";
@@ -81,13 +87,25 @@ export default function Home() {
 
       <section className="hero">
         <p className="eyebrow">OLLAMA + KICAD 10</p>
-        <h1>Describe the revision.<br /><span>Get the project files.</span></h1>
-        <p className="lede">A local coding agent copies your validated flight-controller design, makes a bounded change, runs ERC and DRC, then packages the review artifact. No API key. No subscription.</p>
+        <h1>Describe the board.<br /><span>Get native KiCad files.</span></h1>
+        <p className="lede">The local agent creates a structured design brief, writes native KiCad schematic, PCB and project files, proves they parse with KiCad, then packages the artifact. No API key. No subscription.</p>
       </section>
 
       <section className="workspace">
         <div className="composer panel">
           <div className="panel-title"><span>Design request</span><small>Be specific; small revisions are safer</small></div>
+          <div className="design-grid">
+            <label>Project mode
+              <select value={mode} onChange={(event) => setMode(event.target.value as "new" | "reference")}>
+                <option value="new">New native starter</option>
+                <option value="reference">Revise ESP32 reference</option>
+              </select>
+            </label>
+            <label>Project name<input value={projectName} onChange={(event) => setProjectName(event.target.value)} /></label>
+            <label>Layers<select value={layers} onChange={(event) => setLayers(event.target.value)}><option value="2">2 layers</option><option value="4">4 layers</option></select></label>
+            <label>Board width (mm)<input type="number" min="10" max="300" value={width} onChange={(event) => setWidth(event.target.value)} /></label>
+            <label>Board height (mm)<input type="number" min="10" max="300" value={height} onChange={(event) => setHeight(event.target.value)} /></label>
+          </div>
           <textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} aria-label="KiCad design request" />
           <div className="controls">
             <label>Local model
@@ -116,10 +134,10 @@ export default function Home() {
         <div className="progress"><span style={{ width: job.status === "complete" ? "100%" : `${Math.min(92, 8 + job.step * 3)}%` }} /></div>
         <div className="timeline">
           {job.log?.slice(-8).map((entry) => <div key={`${entry.step}-${entry.tool}`}><b>{entry.ok ? "✓" : "!"}</b><span>Step {entry.step}</span><strong>{entry.tool.replaceAll("_", " ")}</strong></div>)}
-          {!job.log?.length && <p>Preparing the isolated workspace…</p>}
+          {!job.log?.length && <p>{job.phase ?? "Preparing the isolated workspace…"}</p>}
         </div>
         {job.error && <p className="error">{job.error}</p>}
-        {job.final?.summary && <div className="summary"><strong>Agent summary</strong><p>{job.final.summary}</p><p>Final KiCad validation: <b>{job.validation?.status ?? "not run"}</b></p></div>}
+        {job.final?.summary && <div className="summary"><strong>Agent summary</strong><p>{job.final.summary}</p><p>Final KiCad validation: <b>{job.validation?.status ?? "not run"}</b></p>{job.final.limitations?.map((item) => <p key={item}>• {item}</p>)}</div>}
         {job.download && <a className="download" href={`${API}${job.download}`}>Download KiCad project ZIP</a>}
       </section>}
     </main>
@@ -129,4 +147,3 @@ export default function Home() {
 function Check({ label, value, ok }: { label: string; value: string; ok?: boolean }) {
   return <div className="check"><span className={ok ? "dot ok" : "dot"} /><strong>{label}</strong><small>{value}</small></div>;
 }
-

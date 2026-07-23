@@ -32,9 +32,15 @@ Homebrew; installs UI dependencies; offers to download the free
 ```
 
 Open <http://localhost:3000>. Confirm Ollama, KiCad CLI, and the reference
-design are available. Select a model, enter a small explicit revision, wait for
-validation, and download the generated project ZIP. Press `Control-C` in the
-Terminal window to stop the interface.
+design are available. Choose **New native starter** to create a fresh viewable
+project, or **Revise ESP32 reference** for bounded changes to the bundled board.
+Select a model, enter an explicit request, wait for validation, and download the
+ZIP. Press `Control-C` in Terminal to stop the interface.
+
+New-project mode always creates native KiCad files and a closed board outline.
+It intentionally leaves the circuit unpopulated until component pinouts,
+footprints, ratings, and connections are verified. It is an editable engineering
+starter, not an automatically completed PCB.
 
 ## Manual dependency setup
 
@@ -58,6 +64,7 @@ Then return to the repository root and run `./start-local.command`.
 - ESP32 flight-controller reference project
 - `kicad-reference-knowledge.zip` and optional Custom GPT instructions
 - Setup/start scripts, CI workflow, architecture and security documentation
+- Tested generator curriculum and acceptance gates in [TRAINING.md](TRAINING.md)
 
 ## Safety and validation
 
