@@ -32,8 +32,9 @@ Homebrew; installs UI dependencies; offers to download the free
 ```
 
 Open <http://localhost:3000>. Confirm Ollama, KiCad CLI, and the reference
-design are available. Choose **New native starter** to create a fresh viewable
-project, or **Revise ESP32 reference** for bounded changes to the bundled board.
+design are available. Choose **Populated ESP32 prototype** for a deterministic
+non-empty reference artifact, **Empty native structure** for a fresh container,
+or **Revise ESP32 reference** for bounded changes to the bundled board.
 Select a model, enter an explicit request, wait for validation, and download the
 ZIP. Press `Control-C` in Terminal to stop the interface.
 

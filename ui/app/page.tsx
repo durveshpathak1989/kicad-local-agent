@@ -25,7 +25,7 @@ const API = "http://127.0.0.1:8765";
 export default function Home() {
   const [status, setStatus] = useState<Status | null>(null);
   const [model, setModel] = useState("");
-  const [mode, setMode] = useState<"new" | "reference">("new");
+  const [mode, setMode] = useState<"prototype" | "new" | "reference">("prototype");
   const [projectName, setProjectName] = useState("My_KiCad_Project");
   const [layers, setLayers] = useState("2");
   const [width, setWidth] = useState("50");
@@ -79,7 +79,7 @@ export default function Home() {
       return;
     }
     setJob(data);
-    setMessage(mode === "new" ? "Creating a structured design brief" : "Ollama is inspecting the reference project");
+    setMessage(mode === "prototype" ? "Preparing the populated ESP32 prototype" : mode === "new" ? "Creating a structured design brief" : "Ollama is inspecting the reference project");
   }
 
   const busy = job?.status === "queued" || job?.status === "running";
@@ -103,8 +103,9 @@ export default function Home() {
           <div className="panel-title"><span>Design request</span><small>Be specific; small revisions are safer</small></div>
           <div className="design-grid">
             <label>Project mode
-              <select value={mode} onChange={(event) => setMode(event.target.value as "new" | "reference")}>
-                <option value="new">New native starter</option>
+              <select value={mode} onChange={(event) => setMode(event.target.value as "prototype" | "new" | "reference")}>
+                <option value="prototype">Populated ESP32 prototype</option>
+                <option value="new">Empty native structure</option>
                 <option value="reference">Revise ESP32 reference</option>
               </select>
             </label>

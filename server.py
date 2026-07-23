@@ -19,6 +19,7 @@ from pathlib import Path
 from kicad_agent.artifacts import package_project as package_project_to, safe_path
 from kicad_agent.generator import clean_name, create_viewable_project
 from kicad_agent.evidence import fetch_page, search_web
+from kicad_agent.quality import inspect_content
 from kicad_agent.validator import run_command, validate as validate_with
 
 
@@ -175,6 +176,38 @@ def extract_json(text: str) -> dict:
 def update_job(job_id: str, **values) -> None:
     with LOCK:
         JOBS[job_id].update(values)
+
+
+def run_populated_prototype(job_id: str, prompt: str) -> None:
+    project = RUNS / job_id / "project"
+    try:
+        update_job(job_id, status="running", step=1, phase="Copying populated ESP32 reference")
+        copy_template(project)
+        (project / "DESIGN_REQUEST.md").write_text(
+            "# Design request\n\n" + prompt +
+            "\n\n## Generation mode\n\nPopulated ESP32 flight-controller reference baseline.\n"
+        )
+        update_job(job_id, status="running", step=2, phase="Checking for real schematic and PCB content")
+        quality = inspect_content(project)
+        if quality["status"] != "populated":
+            raise ValueError("Content gate rejected an empty schematic or PCB")
+        update_job(job_id, status="running", step=3, phase="Running KiCad ERC and DRC")
+        manifest = validate(project)
+        download = package_project(job_id, project)
+        update_job(
+            job_id, status="complete", step=3, phase="Populated artifact ready", quality=quality,
+            validation=manifest, download=download, log=[],
+            final={
+                "summary": f"Packaged a populated ESP32 prototype with {quality['symbol_instances']} schematic symbols and {quality['footprints']} PCB footprints.",
+                "limitations": [
+                    "This is the existing ESP32 flight-controller reference baseline, not a newly synthesized arbitrary circuit.",
+                    "Review fresh ERC/DRC results and complete electrical and manufacturing qualification before fabrication.",
+                ],
+                "validation": manifest.get("status", "not_run"),
+            },
+        )
+    except Exception as exc:
+        update_job(job_id, status="failed", error=str(exc))
 
 
 def run_new_project(job_id: str, model: str, prompt: str, options: dict) -> None:
@@ -396,6 +429,9 @@ class Handler(BaseHTTPRequestHandler):
             if mode == "reference":
                 target = run_agent
                 args = (job_id, model, prompt)
+            elif mode == "prototype":
+                target = run_populated_prototype
+                args = (job_id, prompt)
             else:
                 target = run_new_project
                 args = (job_id, model, prompt, payload)
