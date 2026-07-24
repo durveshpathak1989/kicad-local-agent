@@ -2,6 +2,7 @@
 # KiCad Local Agent - macOS installer / first-run setup.
 set -euo pipefail
 SCRIPT_DIR="${0:A:h}"
+cd "$SCRIPT_DIR"
 MODEL="${OLLAMA_MODEL:-qwen2.5-coder:7b}"
 LOG="$SCRIPT_DIR/install.log"
 exec > >(tee "$LOG") 2>&1
@@ -63,14 +64,15 @@ if command -v ollama >/dev/null 2>&1; then
 fi
 
 # --- Library data (vendored in the repo; verify)
-python3 - <<'PY'
-import json, pathlib, sys
-src = pathlib.Path(__file__).parent if '__file__' in dir() else pathlib.Path('.')
-sources = pathlib.Path('libdata/SOURCES.json')
-if not sources.exists():
-    print('ERROR: libdata/ missing - re-clone the repository or run tools/vendor_library.py')
-    sys.exit(1)
-data = json.loads(sources.read_text())
+SOURCES="$SCRIPT_DIR/libdata/SOURCES.json"
+if [[ ! -f "$SOURCES" ]]; then
+  echo "ERROR: libdata/ missing at $SOURCES"
+  echo "Re-clone the repository, or regenerate with tools/vendor_library.py."
+  exit 1
+fi
+python3 - "$SOURCES" <<'PY'
+import json, sys
+data = json.loads(open(sys.argv[1]).read())
 print('Library data OK -', len(data['symbols']['libraries']), 'symbol libraries vendored')
 PY
 
