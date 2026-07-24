@@ -231,7 +231,8 @@ class SchematicWriter:
         from .parts import PartsResolver
         resolver = PartsResolver()
         flag_nets = [n for n in sorted(self.netlist.power_nets)
-                     if n in ("GND", "VIN", "VBUS") or n.startswith("+")]
+                     if (n in ("GND", "VIN", "VBUS") or n.startswith("+"))
+                     and self.netlist.nets.get(n)]
         if not flag_nets:
             return
         y = min(y, SHEET_H - MARGIN - 12)

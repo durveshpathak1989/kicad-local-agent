@@ -175,6 +175,9 @@ class DesignJob:
         pcb_manifest = write_pcb(project / f"{name}.kicad_pcb", name, plan_result.netlist,
                                  plan_result.blocks, self.spec["board"], resolver)
         write_project_file(project / f"{name}.kicad_pro", name, plan_result.netlist)
+        from .projectlibs import write_project_libraries
+        write_project_libraries(project, plan_result.netlist, resolver)
+        self.log("Wrote project-local symbol/footprint libraries and lib tables")
 
         self.state = "running_erc"
         self.update(detail="Checking schematic connectivity and running ERC (if KiCad present)")

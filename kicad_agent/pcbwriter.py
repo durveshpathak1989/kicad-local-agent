@@ -21,6 +21,75 @@ def _uuid() -> str:
     return str(uuidlib.uuid4())
 
 
+def _quote_layers(node):
+    from .sexpr import QuotedString as Q
+    for child in node:
+        if isinstance(child, list) and child:
+            if child[0] in ("layer",) and len(child) > 1 and not isinstance(child[1], Q):
+                child[1] = Q(str(child[1]))
+            _quote_layers(child)
+
+
+def modernize_footprint(node, lib_id: str) -> None:
+    """Convert legacy (v5-era) .kicad_mod constructs to modern board syntax.
+
+    Deterministic, covers every construct present in the vendored set:
+    name token, attr virtual, %R, (width) strokes, v5 center/end/angle arcs,
+    3D-model (at ...) offsets.
+    """
+    import math
+    from .sexpr import QuotedString as Q, find_all, find_one
+
+    node[0] = "footprint"
+    if len(node) > 1 and not isinstance(node[1], list):
+        node[1] = Q(lib_id)            # replace bare v5 name with the full lib id
+    # strip legacy timestamps
+    node[:] = [c for c in node if not (isinstance(c, list) and c and c[0] in ("tedit", "tstamp"))]
+    # attr virtual -> modern exclusion attributes
+    attr = find_one(node, "attr")
+    if attr and "virtual" in attr:
+        attr[:] = ["attr", "exclude_from_pos_files", "exclude_from_bom"]
+    # graphic items: (width w) -> (stroke (width w) (type solid)); v5 arcs -> start/mid/end
+    for child in node:
+        if not isinstance(child, list) or not child:
+            continue
+        kind = child[0]
+        if kind in ("fp_line", "fp_circle", "fp_arc", "fp_rect", "fp_poly"):
+            width = find_one(child, "width")
+            if width is not None:
+                child.remove(width)
+                child.append(["stroke", ["width", width[1]], ["type", "solid"]])
+        if kind == "fp_arc":
+            start = find_one(child, "start")   # v5: this is the CENTER
+            end = find_one(child, "end")       # v5: arc start point
+            angle = find_one(child, "angle")
+            if angle is not None and start is not None and end is not None:
+                cx, cy = float(start[1]), float(start[2])
+                sx, sy = float(end[1]), float(end[2])
+                a = math.radians(float(angle[1]))
+                def rot(px, py, ang):
+                    dx, dy = px - cx, py - cy
+                    return (round(cx + dx * math.cos(ang) - dy * math.sin(ang), 4),
+                            round(cy + dx * math.sin(ang) + dy * math.cos(ang), 4))
+                mx, my = rot(sx, sy, a / 2)
+                ex2, ey2 = rot(sx, sy, a)
+                child.remove(angle)
+                start[:] = ["start", sx, sy]
+                end[:] = ["end", ex2, ey2]
+                idx = child.index(end)
+                child.insert(idx, ["mid", mx, my])
+        if kind == "fp_text":
+            # quote the text payload; translate %R/%V placeholders
+            if len(child) > 2 and not isinstance(child[2], list):
+                text = str(child[2]).replace("%R", "${REFERENCE}").replace("%V", "${VALUE}")
+                child[2] = Q(text)
+        if kind == "model":
+            at = find_one(child, "at")
+            if at is not None:
+                at[0] = "offset"
+    _quote_layers(node)
+
+
 class FootprintStore:
     def __init__(self, resolver):
         self.resolver = resolver
@@ -32,7 +101,7 @@ class FootprintStore:
             if path is None:
                 raise KeyError(f"footprint not vendored: {footprint}")
             node = loads(path.read_text(errors="replace"))
-            node[0] = "footprint"  # v5 'module' token -> modern name
+            modernize_footprint(node, footprint)
             self.cache[footprint] = node
         import copy
         return copy.deepcopy(self.cache[footprint])
@@ -212,16 +281,11 @@ class PcbWriter:
 
     def _footprint(self, comp: ComponentInstance, x, y, rot, net_ids):
         node = self.store.get(comp.part.footprint)
-        node.insert(1, Q(comp.part.footprint))
-        insert_at = 2
-        node.insert(insert_at, ["layer", Q("F.Cu")])
-        node.insert(insert_at + 1, ["uuid", _uuid()])
-        node.insert(insert_at + 2, ["at", x, y, rot])
-        node.insert(insert_at + 3, ["property", Q("Reference"), Q(comp.ref),
-                    ["at", 0, -1.0, 0], ["layer", Q("F.SilkS")], ["uuid", _uuid()],
-                    ["effects", ["font", ["size", 1.0, 1.0], ["thickness", 0.15]]]])
-        node = [child for child in node
-                if not (isinstance(child, list) and child[0] in ("tedit", "tstamp"))]
+        # position metadata goes right after the (layer ...) node
+        layer_index = next((i for i, c in enumerate(node)
+                            if isinstance(c, list) and c and c[0] == "layer"), 2)
+        node.insert(layer_index + 1, ["uuid", _uuid()])
+        node.insert(layer_index + 2, ["at", x, y, rot])
         for text in find_all(node, "fp_text"):
             kind = text[1]
             if kind == "reference":

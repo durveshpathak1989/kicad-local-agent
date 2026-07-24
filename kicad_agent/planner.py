@@ -80,8 +80,14 @@ def plan(spec: dict, resolver: PartsResolver | None = None) -> PlanResult:
                     f"LDO dropout risk: input {vmax} V to {voltage} V rail leaves "
                     "<1.2 V headroom under load")
             if abs(vmax - voltage) < 0.05 and src == source_net:
-                nl.notes.append(f"{voltage:g} V rail fed directly from {src} (no regulator needed)")
-                nl.nets.setdefault(f"+{voltage:g}V".replace("+3.3V", "+3V3"), [])
+                rail_net = f"+{voltage:g}V".replace("+3.3V", "+3V3")
+                ctx.rc("0R", src, rail_net, "power_input",
+                       notes=f"Direct feed: {src} carries the {voltage:g} V rail (0R link)")
+                info = {"name": f"rail_{rail_net}_link", "provides": [rail_net],
+                        "notes": [f"{rail_net} fed directly from {src} through a 0R link."],
+                        "datasheets": []}
+                result.record(info, ctx)
+                provided.update(info["provides"])
                 continue
             info = B.block_ldo(ctx, rail, src)
         result.record(info, ctx)
