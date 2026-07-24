@@ -1,38 +1,55 @@
 # Architecture
 
-```text
-Browser UI :3000
-      |
-      v
-Local Python service :8765
-      |-- Ollama chat API :11434
-      |-- isolated runs/<uuid>/project
-      |-- bounded file tools
-      |-- kicad-cli ERC and DRC
-      `-- downloadable ZIP
+## Principles
+- **Deterministic code owns all KiCad syntax.** The LLM never writes s-expressions.
+- **Evidence or explicit questions — never invention.** Pin maps come from vendored
+  official KiCad libraries; footprint pairings from official library metadata;
+  unverifiable values are marked `needs_confirmation`.
+- **Local only.** `127.0.0.1` binding, no telemetry, optional local Ollama.
+
+## Pipeline
+```
+prompt ──► spec.interpret (LLM optional, schema-validated; deterministic fallback)
+      ──► clarification questions ──► user-edited spec ──► planner (functional blocks,
+      GPIO allocation, rails, buses) ──► netlist IR ──► schwriter (.kicad_sch)
+      + pcbwriter (.kicad_pcb/.kicad_pro) ──► review loop (structural checks +
+      kicad-cli ERC/DRC, bounded auto-repair ≤5 iterations) ──► quality score
+      ──► reports (BOM/EVIDENCE/NETLIST/DESIGN_REPORT) ──► packaged ZIP
 ```
 
-The model cannot execute arbitrary shell commands. It can list, read, search,
-replace, and write approved project file types inside a resolved job directory.
-Each run copies the bundled reference, records baseline validation, performs
-bounded edits, validates the result, and packages the complete artifact.
+## Modules (`kicad_agent/`)
+| Module | Responsibility |
+|---|---|
+| `sexpr.py` | Minimal s-expression parser/writer |
+| `libv5.py` | Official v5 `.lib/.dcm` parser + verified v6 converter, library index/search |
+| `parts.py` | Component resolution: curated catalog + arbitrary official symbols, evidence records |
+| `spec.py` | Design-spec schema, validation, deterministic interpreter, clarifier, documented defaults |
+| `blocks.py` | Functional blocks (power entry, LDO/buck, ESP32/STM32 minimums, USB-C, USB-UART, CAN, I2C, sensors, actuators, indicators, headers, mechanics) |
+| `planner.py` | Spec → block composition, pin allocation, rail provisioning, net classes |
+| `netlist.py` | Netlist IR + lint |
+| `schwriter.py` | Native schematic writer (embedded symbols, labels, no-connects, power flags) |
+| `pcbwriter.py` | Native PCB writer (embedded footprints, placement, outline, zones) + project file |
+| `review.py` | Structural checks, ERC/DRC parsing, bounded repair loop, transparent quality score |
+| `report.py` | BOM / evidence / netlist / design report |
+| `agent.py` | Job state machine, optional Ollama interpretation (schema-validated JSON, retry-with-correction), revisions |
+| legacy: `generator.py`, `schematic_engine.py`, `validator.py`, `quality.py`, `artifacts.py`, `evidence.py` | Preserved original functionality (reference modes, kicad-cli validation, packaging, SSRF-guarded research) |
 
-This release is optimized for small revisions to the bundled ESP32 flight
-controller. A larger local coding model is recommended for useful changes.
-# Deterministic pipeline
+## Server & UI
+`server.py` — stdlib HTTP server (127.0.0.1:8765): serves the static `webui/`
+SPA and the JSON API (`/api/interpret`, `/api/designs/*`, `/api/diagnostics`,
+`/api/parts/search`, legacy `/api/jobs`). `launcher.py` handles dependency
+checks, port selection, logs, browser launch, shutdown, and `--selftest`.
 
-The application deliberately separates language reasoning from CAD file
-generation:
+## Library data (`libdata/`)
+Vendored snapshot of official KiCad symbol libraries (23 `.lib/.dcm`) and the
+footprints referenced by the parts catalog; provenance and license in
+`libdata/SOURCES.json`; regenerate with `tools/vendor_library.py`. The v5→v6
+symbol transform was verified against known official v6 symbols (`Device:R`,
+`power:+3V3`).
 
-1. `server.py` handles the local HTTP API and background jobs.
-2. Ollama converts free-form text into a bounded JSON design brief.
-3. `kicad_agent/generator.py` owns native KiCad syntax and dimensional bounds.
-4. `kicad_agent/artifacts.py` enforces workspace confinement and builds ZIPs.
-5. `kicad_agent/validator.py` runs KiCad CLI ERC/DRC as a hard validation gate.
-6. The UI only submits inputs and displays the resulting reports/artifact.
-
-The model never writes the starter KiCad syntax. If it times out or emits bad
-JSON, the deterministic pipeline uses a conservative fallback brief and still
-returns a parseable artifact. Reference-revision mode exposes bounded file tools
-but always validates and packages the result independently of the model.
-
+## Desktop packaging status
+The application is a locally installed web app (Python backend + browser UI)
+started by a native launcher — no Node runtime. A Tauri 2 wrapper was evaluated
+but not shipped from this environment because it requires per-platform Rust
+toolchains and signing; the launcher architecture keeps that path open
+(tracked as follow-up work in the PR).

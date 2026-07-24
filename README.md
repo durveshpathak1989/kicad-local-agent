@@ -1,91 +1,86 @@
 # KiCad Local Agent
 
-A completely local KiCad assistant using Ollama and `kicad-cli`. It requires no
-OpenAI API key, ChatGPT subscription, hosted database, or paid server. Prompts
-and project files remain on your Mac.
+A local, evidence-backed AI-assisted PCB design application. Describe a circuit in
+plain language; the agent interprets requirements, asks clarifying questions,
+resolves components against official KiCad library data, composes functional
+circuit blocks, and writes **native, editable KiCad projects** — schematic, PCB,
+project file, BOM, netlist, evidence records, and design reports — then validates
+them in a bounded review loop (structural checks always; real ERC/DRC whenever
+`kicad-cli` is installed).
 
-## One-time setup (macOS)
+Everything runs on your machine: no API keys, no cloud, services bound to
+`127.0.0.1` only. A local Ollama model is **optional** — a deterministic
+interpreter handles requirements without any AI model installed.
 
-1. Install Homebrew from <https://brew.sh>.
-2. Clone and enter the repository:
+> Generated designs are engineering starting points. A clean ERC/DRC is CAD
+> validation only — signal routing, zone fills, and electrical/manufacturing
+> qualification remain the engineer's responsibility. The application never
+> labels output "production-ready".
 
-   ```sh
-   git clone https://github.com/durveshpathak1989/kicad-local-agent.git
-   cd kicad-local-agent
-   ```
+## Install
 
-3. Run the installer:
-
-   ```sh
-   chmod +x setup-local.command start-local.command
-   ./setup-local.command
-   ```
-
-The script checks or installs Ollama, Node.js, Python, and KiCad through
-Homebrew; installs UI dependencies; offers to download the free
-`qwen2.5-coder:7b` model; and builds the application.
-
-## Start and use
-
+**macOS**
 ```sh
-./start-local.command
+git clone https://github.com/durveshpathak1989/kicad-local-agent.git
+cd kicad-local-agent
+chmod +x setup-local.command start-local.command
+./setup-local.command     # checks/installs Python, KiCad, optional Ollama; runs a self-test
+./start-local.command     # starts the app and opens http://127.0.0.1:8765
 ```
 
-Open <http://localhost:3000>. Confirm Ollama, KiCad CLI, and the reference
-design are available. Choose **Populated ESP32 prototype** for a deterministic
-non-empty reference artifact, **Empty native structure** for a fresh container,
-or **Revise ESP32 reference** for bounded changes to the bundled board.
-Select a model, enter an explicit request, wait for validation, and download the
-ZIP. Press `Control-C` in Terminal to stop the interface.
-
-New-project mode always creates native KiCad files and a closed board outline.
-It intentionally leaves the circuit unpopulated until component pinouts,
-footprints, ratings, and connections are verified. It is an editable engineering
-starter, not an automatically completed PCB.
-
-For circuit synthesis, provide manufacturer/datasheet HTTPS URLs and, when
-available, a clear schematic PNG or JPEG. The local pipeline performs a bounded
-web search, records source evidence, and uses the optional `moondream:1.8b`
-Ollama vision model to transcribe visible components and connections. It records
-unreadable or unsupported details as questions instead of inventing them.
-
-## Manual dependency setup
-
-```sh
-brew install ollama node python
-brew install --cask kicad
-ollama serve
-ollama pull qwen2.5-coder:7b
-cd ui
-npm ci
-npm run build
+**Windows**
+```powershell
+git clone https://github.com/durveshpathak1989/kicad-local-agent.git
+cd kicad-local-agent
+powershell -ExecutionPolicy Bypass -File setup-windows.ps1
+start-windows.bat
 ```
 
-Then return to the repository root and run `./start-local.command`.
+**Linux** — install `python3` and KiCad, then `python3 launcher.py`.
 
-## Included artifacts
+The runtime is dependency-free (Python standard library only). Node.js is no
+longer required.
 
-- React browser interface and dependency-free Python backend
-- Bounded Ollama file-agent tools and isolated per-run workspaces
-- KiCad 10 ERC, DRC, and schematic-parity validation
-- ESP32 flight-controller reference project
-- `kicad-reference-knowledge.zip` and optional Custom GPT instructions
-- Setup/start scripts, CI workflow, architecture and security documentation
-- Tested generator curriculum and acceptance gates in [TRAINING.md](TRAINING.md)
+## Use
 
-## Safety and validation
+1. **New design** → describe the board ("ESP32 flight controller with an IMU,
+   barometer, four ESC outputs, RC input, USB-C programming, battery monitoring,
+   2S LiPo").
+2. Review the **interpreted specification**, answer clarifying questions, edit
+   any field (rails, interfaces, sensors, board size, layers).
+3. **Generate** — watch the pipeline: resolving components → schematic → PCB →
+   review. Download the ZIP, open the `.kicad_pro` in KiCad.
+4. In KiCad: fill zones (`B`), route signals, and re-run DRC.
+5. Ask for **revisions** ("add CAN, make it 80 x 60 mm, 4 layers") and compare
+   revision history.
 
-Clean ERC/DRC means only that KiCad found no enabled CAD-rule violations. It
-does not validate circuit behavior, sourcing, power integrity, EMI/EMC,
-thermal/mechanical performance, firmware, manufacturing yield, or flight
-safety. The bundled board is a production-intent prototype, not a qualified
-flight product. Fresh KiCad results take precedence over saved reports.
+Every part carries a source record (official KiCad symbol/footprint provenance,
+manufacturer, MPN, datasheet URL, confidence, concerns) in `EVIDENCE.json`.
+Component values that require datasheet confirmation are explicitly marked
+`needs_confirmation` in the BOM and surfaced as open questions — the agent never
+invents pinouts, footprints, ratings, or unverified passive values.
 
-All services bind to localhost. Never expose ports 3000, 8765, or 11434 to the
-internet. Read [SECURITY.md](SECURITY.md) and
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+## What it generates
+
+Native `.kicad_sch` (embedded official symbols, block-organized placement, net
+labels, no-connect markers, power flags), `.kicad_pcb` (embedded footprints,
+edge-aware placement, closed outline, mounting holes, GND zones, net classes),
+`.kicad_pro`, `BOM.csv`, `NETLIST.json`, `EVIDENCE.json`, `DESIGN_REPORT.md`
+(assumptions, open questions, findings, transparent quality score), ERC/DRC
+reports when KiCad is installed, and a packaged ZIP.
+
+Signal routing is intentionally left for interactive review in KiCad and is
+reported as such — no autorouted board is ever claimed fabrication-ready.
+
+## Documentation
+
+`docs/` — [Architecture](docs/ARCHITECTURE.md) · [Install](docs/INSTALL.md) ·
+[User guide](docs/USER_GUIDE.md) · [Developer guide](docs/DEVELOPER.md) ·
+[Troubleshooting](docs/TROUBLESHOOTING.md) · [Security model](SECURITY.md) ·
+[Component sources](docs/COMPONENT_SOURCES.md) ·
+[Validation policy](docs/VALIDATION_POLICY.md) · [Platforms](docs/PLATFORMS.md)
 
 ## License
 
-MIT. Generated electronics require independent engineering, regulatory,
-manufacturing, and safety review.
+MIT (application code). Vendored KiCad library data: CC-BY-SA 4.0 with the
+KiCad Libraries Exception — see `libdata/SOURCES.json`.

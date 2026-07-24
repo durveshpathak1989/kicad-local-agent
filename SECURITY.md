@@ -11,3 +11,15 @@ integrity, EMI/EMC, and first-article results.
 
 Report software vulnerabilities using GitHub private vulnerability reporting.
 
+
+
+## Additions (general-synthesis application)
+- Static UI is served same-origin from `webui/`; path traversal is blocked and
+  logged to `runs/security.log`.
+- The design API accepts JSON only, enforces body-size limits, and validates
+  specs against a schema before any generation.
+- The LLM (when enabled) receives text and returns schema-validated JSON only;
+  it has no shell, filesystem, or network tools in the new pipeline. The legacy
+  reference-edit mode retains its allowlisted, path-guarded toolset.
+- Generated projects are written only under `runs/<job-id>/`; archives are
+  built from those directories alone.
