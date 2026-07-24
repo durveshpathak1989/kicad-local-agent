@@ -16,6 +16,7 @@ def safe_path(project: Path, relative: str) -> Path:
 
 def package_project(job_id: str, project: Path, runs: Path) -> str:
     archive = runs / job_id / f"kicad-project-{job_id[:8]}.zip"
+    archive.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
         for path in sorted(project.rglob("*")):
             if path.is_file():

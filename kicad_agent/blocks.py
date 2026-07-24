@@ -372,7 +372,8 @@ def block_battery_monitor(ctx: BlockContext, adc_pin: str, vmax: float, mcu_ref:
             "datasheets": []}
 
 
-def block_status_led(ctx: BlockContext, pin: str | None, mcu_ref: str | None) -> dict:
+def block_status_led(ctx: BlockContext, pin: str | None, mcu_ref: str | None,
+                     rail: str = "+3V3") -> dict:
     if pin and mcu_ref:
         ctx.add("led.generic", "D", "LED_STATUS", "status_led",
                 pins_by_number={"2": "LED_STATUS", "1": "LED_STATUS_K"})
@@ -381,10 +382,11 @@ def block_status_led(ctx: BlockContext, pin: str | None, mcu_ref: str | None) ->
     else:
         nets = {}
     ctx.add("led.generic", "D", "LED_PWR", "status_led",
-            pins_by_number={"2": "+3V3", "1": "LED_PWR_K"})
+            pins_by_number={"2": rail, "1": "LED_PWR_K"})
     ctx.rc("1k", "LED_PWR_K", "GND", "status_led", notes="Power LED current limit")
     return {"name": "status_led", "provides": [], "mcu_nets": nets,
-            "notes": ["Power LED on +3V3; status LED on an MCU GPIO."], "datasheets": []}
+            "notes": [f"Power LED on {rail}; status LED on an MCU GPIO when present."],
+            "datasheets": []}
 
 
 def block_prog_header_esp32(ctx: BlockContext) -> dict:

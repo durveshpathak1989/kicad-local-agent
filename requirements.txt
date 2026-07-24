@@ -1,1 +1,5 @@
-kicad-sch-api==0.5.6
+# Runtime is dependency-free (Python stdlib only).
+# Optional legacy pin-level IR engine:
+# kicad-sch-api==0.5.6
+# Development:
+pytest>=7

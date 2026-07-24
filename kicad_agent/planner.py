@@ -179,9 +179,13 @@ def plan(spec: dict, resolver: PartsResolver | None = None) -> PlanResult:
             result.record(B.block_rc_input(ctx, pin, mcu_ref), ctx, mcu_ref)
 
     # --- indicators, programming, mechanics
+    rail_nets = sorted(p for p in provided if p.startswith("+"))
+    led_rail = "+3V3" if "+3V3" in rail_nets else (rail_nets[0] if rail_nets else source_net)
+    if not mcu_ref and spec["preferences"].get("status_led"):
+        result.record(B.block_status_led(ctx, None, None, led_rail), ctx)
     if mcu_ref:
         led_pin = ctx.gpio.take(1)[0] if mcu_kind == "esp32" else "PC13"
-        result.record(B.block_status_led(ctx, led_pin, mcu_ref), ctx, mcu_ref)
+        result.record(B.block_status_led(ctx, led_pin, mcu_ref, led_rail), ctx, mcu_ref)
         if mcu_kind == "esp32":
             result.record(B.block_prog_header_esp32(ctx), ctx)
         else:
