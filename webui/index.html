@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KiCad Local Agent</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">⬡</span> KiCad Local Agent
+    <span class="tag">local · evidence-backed · never "production-ready" by default</span></div>
+  <nav>
+    <button data-view="dashboard" class="active">Dashboard</button>
+    <button data-view="new">New design</button>
+    <button data-view="design" id="nav-design" disabled>Current design</button>
+    <button data-view="diagnostics">Diagnostics</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+</header>
+<main id="main"></main>
+<footer>All processing stays on this machine (127.0.0.1). Generated designs are engineering
+starting points that require review in KiCad — ERC/DRC passing is CAD validation, not
+production qualification.</footer>
+<script src="app.js"></script>
+</body>
+</html>

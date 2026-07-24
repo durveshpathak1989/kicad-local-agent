@@ -16,6 +16,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from kicad_agent.agent import DesignJob
 from kicad_agent.artifacts import package_project as package_project_to, safe_path
 from kicad_agent.generator import clean_name, create_viewable_project
 from kicad_agent.evidence import fetch_page, search_web
@@ -38,7 +39,23 @@ MAX_BODY = 8_000_000
 MAX_TOOL_STEPS = 8
 MAX_READ = 12_000
 JOBS: dict[str, dict] = {}
+DESIGNS: dict[str, DesignJob] = {}
+DESIGN_META: dict[str, dict] = {}
 LOCK = threading.Lock()
+WEBUI = ROOT / "webui"
+SECURITY_LOG = RUNS / "security.log"
+
+MIME = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
+        ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json"}
+
+
+def log_security(event: str) -> None:
+    try:
+        RUNS.mkdir(exist_ok=True)
+        with open(SECURITY_LOG, "a") as handle:
+            handle.write(json.dumps({"time": __import__("time").time(), "event": event}) + "\n")
+    except OSError:
+        pass
 
 
 SYSTEM_PROMPT = """You are a conservative KiCad coding agent operating on a COPY of a validated reference project.
@@ -386,6 +403,66 @@ def run_agent(job_id: str, model: str, prompt: str) -> None:
             update_job(job_id, status="failed", error=str(exc))
 
 
+def design_meta(job: DesignJob) -> dict:
+    meta = DESIGN_META.get(job.id, {})
+    return {
+        "id": job.id, "state": job.state, "prompt": job.prompt,
+        "interpreter": job.interpreter, "spec": job.spec,
+        "questions": job.questions, "revisions": job.revisions,
+        "detail": meta.get("detail", ""), "error": meta.get("error"),
+    }
+
+
+def run_design(job: DesignJob, edited_spec: dict | None) -> None:
+    try:
+        errors = job.confirm_spec(edited_spec)
+        if errors:
+            DESIGN_META[job.id] = {"error": "spec validation failed: " + "; ".join(errors)}
+            job.state = "blocked_missing_information"
+            return
+        job.generate()
+    except Exception as exc:
+        DESIGN_META[job.id] = {"error": str(exc)}
+        job.state = "blocked_missing_information"
+
+
+def run_revision(job: DesignJob, instruction: str) -> None:
+    try:
+        job.revise(instruction)
+    except Exception as exc:
+        DESIGN_META[job.id] = {"error": str(exc)}
+        job.state = "blocked_missing_information"
+
+
+def diagnostics() -> dict:
+    import platform
+    import sys as _sys
+    try:
+        models = [m["name"] for m in json_request(f"{OLLAMA}/api/tags", timeout=3).get("models", [])]
+        ollama = {"online": True, "models": models}
+    except Exception as exc:
+        ollama = {"online": False, "models": [], "error": str(exc)}
+    kicad_version = None
+    if KICAD:
+        try:
+            kicad_version = run_command([str(KICAD), "--version"], ROOT, 10)["stdout"].strip()
+        except Exception as exc:
+            kicad_version = f"error: {exc}"
+    libdata = ROOT / "libdata"
+    return {
+        "platform": platform.platform(), "python": _sys.version.split()[0],
+        "ollama": ollama,
+        "kicad": {"available": bool(KICAD), "path": str(KICAD) if KICAD else None,
+                   "version": kicad_version},
+        "library_data": {
+            "present": (libdata / "SOURCES.json").exists(),
+            "symbol_libraries": len(list((libdata / "symbols").glob("*.lib"))) if (libdata / "symbols").exists() else 0,
+            "footprints": len(list((libdata / "footprints").rglob("*.kicad_mod"))) if (libdata / "footprints").exists() else 0,
+        },
+        "webui": WEBUI.exists(), "reference_template": TEMPLATE.exists(),
+    }
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "KiCadLocalAgent/0.1"
 
@@ -394,7 +471,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Access-Control-Allow-Origin", "http://localhost:3000")
+        self.send_header("Access-Control-Allow-Origin", "http://127.0.0.1:8765")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.end_headers()
@@ -403,7 +480,55 @@ class Handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self._send(HTTPStatus.NO_CONTENT, {})
 
+    def _serve_static(self, path: str) -> bool:
+        clean = path.split("?")[0]
+        if clean in ("/", ""):
+            clean = "/index.html"
+        target = (WEBUI / clean.lstrip("/")).resolve()
+        if not str(target).startswith(str(WEBUI.resolve())):
+            log_security(f"blocked static path traversal: {path}")
+            return False
+        if not target.is_file():
+            return False
+        body = target.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", MIME.get(target.suffix, "application/octet-stream"))
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+        return True
+
     def do_GET(self):
+        if not self.path.startswith("/api/") and self._serve_static(self.path):
+            return
+        if self.path == "/api/diagnostics":
+            return self._send(200, diagnostics())
+        match = re.fullmatch(r"/api/parts/search\?q=(.*)", self.path)
+        if match:
+            from urllib.parse import unquote
+            from kicad_agent.parts import PartsResolver
+            query = unquote(match.group(1))[:100]
+            resolver = PartsResolver()
+            return self._send(200, {"catalog": resolver.catalog_summary(),
+                                    "library_matches": resolver.search(query) if query else []})
+        match = re.fullmatch(r"/api/designs/([a-f0-9-]+)", self.path)
+        if match:
+            job = DESIGNS.get(match.group(1))
+            return self._send(200 if job else 404,
+                              design_meta(job) if job else {"error": "design not found"})
+        match = re.fullmatch(r"/api/designs/([a-f0-9-]+)/download/(\d+)", self.path)
+        if match:
+            job_id, revision = match.group(1), int(match.group(2))
+            archives = sorted((RUNS / job_id).glob("kicad-project-*.zip"))
+            if not archives:
+                return self._send(404, {"error": "artifact not found"})
+            body = archives[min(revision - 1, len(archives) - 1)].read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Disposition", f'attachment; filename="{archives[-1].name}"')
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
         if self.path == "/api/status":
             try:
                 models = [m["name"] for m in json_request(f"{OLLAMA}/api/tags", timeout=3).get("models", [])]
@@ -429,12 +554,61 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "application/zip")
             self.send_header("Content-Disposition", f'attachment; filename="{archives[0].name}"')
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Access-Control-Allow-Origin", "http://localhost:3000")
+            self.send_header("Access-Control-Allow-Origin", "http://127.0.0.1:8765")
             self.end_headers()
             return self.wfile.write(body)
         self._send(404, {"error": "not found"})
 
+    def _read_json(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        if length <= 0 or length > MAX_BODY:
+            raise ValueError("request is empty or too large")
+        return json.loads(self.rfile.read(length))
+
     def do_POST(self):
+        if self.path == "/api/interpret":
+            try:
+                payload = self._read_json()
+                prompt = str(payload.get("prompt", "")).strip()
+                if len(prompt) < 8:
+                    raise ValueError("a longer prompt is required")
+                job_id = str(uuid.uuid4())
+                job = DesignJob(job_id, prompt, RUNS / job_id,
+                                model=str(payload.get("model", "")).strip(),
+                                ollama_url=OLLAMA, kicad_cli=KICAD)
+                job.interpret()
+                DESIGNS[job_id] = job
+                return self._send(200, design_meta(job))
+            except Exception as exc:
+                return self._send(400, {"error": str(exc)})
+        match = re.fullmatch(r"/api/designs/([a-f0-9-]+)/confirm", self.path)
+        if match:
+            job = DESIGNS.get(match.group(1))
+            if not job:
+                return self._send(404, {"error": "design not found"})
+            try:
+                payload = self._read_json()
+            except Exception as exc:
+                return self._send(400, {"error": str(exc)})
+            spec = payload.get("spec")
+            threading.Thread(target=run_design, args=(job, spec), daemon=True).start()
+            job.state = "resolving_components"
+            return self._send(202, design_meta(job))
+        match = re.fullmatch(r"/api/designs/([a-f0-9-]+)/revise", self.path)
+        if match:
+            job = DESIGNS.get(match.group(1))
+            if not job:
+                return self._send(404, {"error": "design not found"})
+            try:
+                payload = self._read_json()
+                instruction = str(payload.get("instruction", "")).strip()
+                if len(instruction) < 4:
+                    raise ValueError("revision instruction is required")
+            except Exception as exc:
+                return self._send(400, {"error": str(exc)})
+            threading.Thread(target=run_revision, args=(job, instruction), daemon=True).start()
+            job.state = "applying_revision"
+            return self._send(202, design_meta(job))
         if self.path != "/api/jobs":
             return self._send(404, {"error": "not found"})
         length = int(self.headers.get("Content-Length", "0"))
