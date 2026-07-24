@@ -148,6 +148,26 @@ def plan(spec: dict, resolver: PartsResolver | None = None) -> PlanResult:
             adc = ctx.gpio.take(1, input_only=True)[0]
             result.record(B.block_battery_monitor(ctx, adc, vmax, mcu_ref), ctx, mcu_ref)
 
+    # --- actuators need a +5V rail for servo/ESC/RC headers
+    needs_5v = any(a["kind"] in ("esc_outputs", "rc_input", "servo_outputs")
+                   for a in spec["actuators"])
+    if needs_5v and not any("+5V" in p for p in provided):
+        if abs(vmax - 5.0) < 0.3 and source_net in ("VBUS", "VIN"):
+            ctx.rc("0R", source_net, "+5V", "power_input",
+                   notes="Direct 5 V feed from input to header rail (0R link)")
+            info = {"name": "rail_5v_link", "provides": ["+5V"],
+                    "notes": [f"+5V header rail fed from {source_net} through a 0R link."],
+                    "datasheets": []}
+            result.record(info, ctx)
+            provided.update(info["provides"])
+        elif vmax > 6.0:
+            info = B.block_ldo(ctx, {"voltage": 5.0, "max_current_a": 1.0}, source_net)
+            result.record(info, ctx)
+            provided.update(info["provides"])
+            spec["assumptions"].append("5 V rail (AMS1117-5.0) added automatically for ESC/RC headers.")
+        else:
+            result.warnings.append("ESC/RC headers need +5V but no source is available from the input supply")
+
     # --- actuators
     for actuator in spec["actuators"]:
         if actuator["kind"] == "esc_outputs" and mcu_ref and mcu_kind == "esp32":
