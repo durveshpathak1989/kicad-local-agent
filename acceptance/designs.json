@@ -1,0 +1,13 @@
+{
+  "designs": [
+    {"id": "01_led_resistor", "prompt": "Create a simple LED indicator board powered from 5V input", "expect": {"min_components": 6, "blocks_include": ["power_input", "status_led"]}},
+    {"id": "02_ldo_5v_to_3v3", "prompt": "Create a 5V to 3.3V LDO regulator board with status LED, screw terminals, 5V input", "expect": {"min_components": 8, "blocks_include": ["power_input", "ldo_+3V3"]}},
+    {"id": "03_usb_uart_adapter", "prompt": "Create a USB-to-UART serial adapter over USB-C with a UART header", "expect": {"min_components": 12, "blocks_include": ["usb_c", "usb_uart", "uart_header"]}},
+    {"id": "04_mcu_minimum", "prompt": "Create an ESP32 minimum system board with USB-C usb-to-uart programming", "expect": {"min_components": 20, "blocks_include": ["mcu_esp32", "usb_uart", "prog_header"]}},
+    {"id": "05_i2c_sensor", "prompt": "Create an ESP32 I2C sensor board with a BME280 environment sensor over USB-C", "expect": {"min_components": 25, "blocks_include": ["sensor_bme280", "i2c_bus"]}},
+    {"id": "06_can_interface", "prompt": "Create an STM32 CAN interface board with SWD debug, 12V input", "expect": {"min_components": 25, "blocks_include": ["mcu_stm32", "can", "swd_header"]}},
+    {"id": "07_esp32_sensor_controller", "prompt": "Create an ESP32 sensor controller with BME280, MPU-6050 IMU, CAN, USB-C usb-to-uart, 12V input", "expect": {"min_components": 40, "blocks_include": ["sensor_bme280", "sensor_mpu6050", "can", "usb_uart"]}},
+    {"id": "08_multirail_controller", "prompt": "Create an STM32 embedded controller with CAN, I2C header, SWD, 24V input, 5V and 3.3V rails at 2A", "expect": {"min_components": 30, "blocks_include": ["mcu_stm32", "can"], "allow_needs_confirmation": true}},
+    {"id": "09_flight_controller", "prompt": "Create an ESP32 flight controller with an IMU, barometer, four ESC outputs, RC input, USB-C usb-to-uart programming, battery monitoring, 2S lipo battery, 5V and 3.3V regulators", "expect": {"min_components": 50, "blocks_include": ["mcu_esp32", "sensor_mpu6050", "sensor_bme280", "esc_outputs", "rc_input", "battery_monitor", "usb_uart"]}}
+  ]
+}

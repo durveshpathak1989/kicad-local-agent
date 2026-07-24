@@ -9,8 +9,13 @@ class SchematicEngineTests(unittest.TestCase):
     def test_builds_arbitrary_components_from_ir(self):
         try:
             import kicad_sch_api  # noqa: F401
+            from kicad_sch_api.library.cache import get_symbol_cache
+            if not get_symbol_cache().get_symbol("Device:R"):
+                self.skipTest("KiCad symbol libraries are not installed")
         except ImportError:
             self.skipTest("optional schematic engine is not installed")
+        except Exception:
+            self.skipTest("KiCad symbol libraries are not installed")
         spec = {
             "project_name": "Generic Divider",
             "components": [
