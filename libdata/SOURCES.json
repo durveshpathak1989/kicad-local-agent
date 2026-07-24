@@ -1,0 +1,40 @@
+{
+  "symbols": {
+    "origin": "github.com/KiCad/kicad-symbols (mirror of gitlab.com/kicad/libraries/kicad-symbols)",
+    "commit": "4e17d7595f9691d45d97aea8ad64572652fb5bed",
+    "format": "KiCad v5 .lib/.dcm",
+    "libraries": [
+      "Device",
+      "power",
+      "Connector",
+      "Connector_Generic",
+      "Switch",
+      "Diode",
+      "Interface_CAN_LIN",
+      "Interface_USB",
+      "Interface_UART",
+      "Regulator_Linear",
+      "Regulator_Switching",
+      "RF_Module",
+      "MCU_ST_STM32F1",
+      "MCU_Microchip_ATmega",
+      "Sensor",
+      "Sensor_Motion",
+      "Sensor_Pressure",
+      "Sensor_Temperature",
+      "Sensor_Humidity",
+      "Transistor_FET",
+      "Amplifier_Operational",
+      "Timer",
+      "Mechanical"
+    ],
+    "license": "CC-BY-SA 4.0 with KiCad Libraries Exception"
+  },
+  "footprints": {
+    "origin": "github.com/KiCad/kicad-footprints (mirror of gitlab.com/kicad/libraries/kicad-footprints)",
+    "commit": "7ebfa6b23cc292a56f751b7b5f4a0e12eeef69dd",
+    "format": ".kicad_mod",
+    "license": "CC-BY-SA 4.0 with KiCad Libraries Exception"
+  },
+  "missing_footprints": []
+}
