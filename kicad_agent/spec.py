@@ -192,3 +192,127 @@ def apply_defaults(spec: dict) -> list[str]:
             spec["assumptions"].append(note)
             applied.append(qid)
     return applied
+
+
+# ---------------------------------------------------------------------------
+# Normalization of model-produced specs: small local models emit aliases and
+# junk; map known aliases to catalog ids, drop unknowns transparently.
+
+_ALIASES = {
+    "sensors": {
+        "bme280": "sensor.bme280", "bme": "sensor.bme280", "barometer": "sensor.bme280",
+        "environment": "sensor.bme280", "humidity": "sensor.bme280", "pressure": "sensor.bme280",
+        "temperature": "sensor.bme280",
+        "mpu6050": "sensor.mpu6050", "mpu-6050": "sensor.mpu6050", "imu": "sensor.mpu6050",
+        "accelerometer": "sensor.mpu6050", "gyro": "sensor.mpu6050", "gyroscope": "sensor.mpu6050",
+        "battery": "battery_monitor", "battery_monitor": "battery_monitor",
+        "battery monitoring": "battery_monitor", "vbat": "battery_monitor",
+    },
+    "interfaces": {
+        "usb": "usb_power", "usb-c": "usb_power", "usb_c": "usb_power", "usbc": "usb_power",
+        "usb_power": "usb_power", "usb-uart": "usb_uart", "usb_uart": "usb_uart",
+        "serial": "usb_uart", "uart-usb": "usb_uart", "programming": "usb_uart",
+        "can": "can", "canbus": "can", "can_bus": "can", "can bus": "can",
+        "i2c": "i2c_header", "i2c_header": "i2c_header", "spi": "spi_header",
+        "spi_header": "spi_header", "uart": "uart_header", "uart_header": "uart_header",
+        "swd": "swd", "debug": "swd", "jtag": "swd",
+    },
+    "mcu": {
+        "esp32": "mcu.esp32_wroom32", "esp-32": "mcu.esp32_wroom32",
+        "esp32-wroom-32": "mcu.esp32_wroom32", "mcu.esp32_wroom32": "mcu.esp32_wroom32",
+        "stm32": "mcu.stm32f103c8", "stm32f103": "mcu.stm32f103c8",
+        "stm32f103c8": "mcu.stm32f103c8", "mcu.stm32f103c8": "mcu.stm32f103c8",
+        "bluepill": "mcu.stm32f103c8",
+    },
+    "actuator_kinds": {
+        "esc": "esc_outputs", "esc_outputs": "esc_outputs", "motor": "esc_outputs",
+        "pwm": "esc_outputs", "servo": "esc_outputs",
+        "rc": "rc_input", "rc_input": "rc_input", "receiver": "rc_input", "signal_input": "rc_input",
+    },
+    "connectors": {
+        "screw": "conn.screw2", "screw_terminal": "conn.screw2", "conn.screw2": "conn.screw2",
+        "terminal": "conn.screw2", "barrel": "conn.barrel", "barrel_jack": "conn.barrel",
+        "dc_jack": "conn.barrel", "conn.barrel": "conn.barrel",
+    },
+}
+
+
+def normalize_spec(spec: dict) -> list[str]:
+    """Map aliases in a (possibly model-produced) spec onto catalog ids.
+
+    Unknown entries are removed and reported - never silently invented.
+    Returns the list of dropped/mapped notes."""
+    notes = []
+
+    def norm_list(key: str, table: dict):
+        seen, cleaned = set(), []
+        for item in spec.get(key, []):
+            token = str(item).strip().lower()
+            mapped = table.get(token)
+            if mapped is None:
+                for alias, target in table.items():
+                    if alias in token:
+                        mapped = target
+                        break
+            if mapped is None:
+                notes.append(f"dropped unrecognized {key[:-1]} '{item}' (not in catalog)")
+            elif mapped not in seen:
+                seen.add(mapped)
+                cleaned.append(mapped)
+                if mapped != item:
+                    notes.append(f"normalized {key[:-1]} '{item}' -> {mapped}")
+        spec[key] = cleaned
+
+    norm_list("sensors", _ALIASES["sensors"])
+    norm_list("interfaces", _ALIASES["interfaces"])
+    norm_list("connectors", _ALIASES["connectors"])
+
+    mcu = spec.get("preferences", {}).get("mcu")
+    if mcu:
+        token = str(mcu).strip().lower()
+        mapped = _ALIASES["mcu"].get(token)
+        if mapped is None:
+            mapped = next((t for a, t in _ALIASES["mcu"].items() if a in token), None)
+        if mapped:
+            if mapped != mcu:
+                notes.append(f"normalized mcu '{mcu}' -> {mapped}")
+            spec["preferences"]["mcu"] = mapped
+        else:
+            notes.append(f"dropped unrecognized mcu '{mcu}' (catalog: ESP32-WROOM-32, STM32F103C8)")
+            spec["preferences"].pop("mcu", None)
+
+    cleaned_actuators = []
+    for actuator in spec.get("actuators", []):
+        if not isinstance(actuator, dict):
+            notes.append(f"dropped malformed actuator entry '{actuator}'")
+            continue
+        kind = str(actuator.get("kind", "")).strip().lower()
+        mapped = _ALIASES["actuator_kinds"].get(kind) or next(
+            (t for a, t in _ALIASES["actuator_kinds"].items() if a in kind), None)
+        if mapped is None:
+            notes.append(f"dropped unrecognized actuator '{actuator.get('kind')}'")
+            continue
+        try:
+            count = max(1, min(8, int(actuator.get("count", 1))))
+        except (TypeError, ValueError):
+            count = 1
+        cleaned_actuators.append({"kind": mapped, "count": count})
+    spec["actuators"] = cleaned_actuators
+
+    # rails sanity: voltages must be plausible numbers
+    cleaned_rails = []
+    for rail in spec.get("rails", []):
+        try:
+            voltage = float(rail["voltage"])
+            if 0.8 <= voltage <= 48:
+                cleaned_rails.append({"voltage": voltage,
+                                      "max_current_a": float(rail.get("max_current_a", 0.5) or 0.5)})
+            else:
+                notes.append(f"dropped implausible rail voltage {rail['voltage']}")
+        except (TypeError, KeyError, ValueError):
+            notes.append(f"dropped malformed rail entry '{rail}'")
+    spec["rails"] = cleaned_rails
+    if notes:
+        spec.setdefault("assumptions", []).append(
+            "Interpreter output was normalized: " + "; ".join(notes[:12]))
+    return notes

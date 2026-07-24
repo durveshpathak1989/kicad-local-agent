@@ -48,6 +48,10 @@ def symbol_bbox(symbol: SymbolDef):
 
 OUTWARD = {0: (-1, 0), 90: (0, 1), 180: (1, 0), 270: (0, -1)}
 
+# nets rendered as real power symbols (vertical stubs only; labels otherwise)
+POWER_SYMBOLS = {"GND": "power:GND", "+3V3": "power:+3V3", "+5V": "power:+5V",
+                 "VBUS": "power:VBUS"}
+
 
 class SchematicWriter:
     def __init__(self, project_name: str, netlist: Netlist, blocks: list[dict]):
@@ -58,6 +62,9 @@ class SchematicWriter:
         self.nodes: list = []
         self.lib_symbols: dict[str, SymbolDef] = {}
         self.placements: dict[str, tuple] = {}
+        self._pwr_count = 0
+        from .parts import PartsResolver
+        self._resolver = PartsResolver()
 
     def build(self) -> str:
         self._place()
@@ -92,13 +99,18 @@ class SchematicWriter:
             width, height, layout = self._layout_block(comps)
             if x_cursor + width > SHEET_W - MARGIN:
                 x_cursor = MARGIN + 10
-                y_cursor += row_height + 14
+                y_cursor += row_height + 20
                 row_height = 0.0
             self._emit_text(block_name.upper().replace("_", " "), x_cursor, y_cursor - 6, size=2.0)
+            self.nodes.append(["rectangle",
+                               ["start", _snap(x_cursor - 4), _snap(y_cursor - 10)],
+                               ["end", _snap(x_cursor + width + 2), _snap(y_cursor + height + 2)],
+                               ["stroke", ["width", 0.15], ["type", "dash"]],
+                               ["fill", ["type", "none"]], ["uuid", _uuid()]])
             for comp, (dx, dy) in layout:
                 self._emit_symbol(comp, _snap(x_cursor + dx), _snap(y_cursor + dy))
             row_height = max(row_height, height)
-            x_cursor += width + 16
+            x_cursor += width + 22
         self._emit_power_flags(y_cursor + row_height + 24)
 
     def _layout_block(self, comps):
@@ -173,6 +185,14 @@ class SchematicWriter:
             px, py = _snap(px), _snap(py)
             self.nodes.append(["wire", ["pts", ["xy", px, py], ["xy", ex, ey]],
                                ["stroke", ["width", 0], ["type", "default"]], ["uuid", _uuid()]])
+            if net in POWER_SYMBOLS and oy != 0:
+                rotation = 0
+                if net == "GND":
+                    rotation = 0 if oy > 0 else 180
+                else:
+                    rotation = 0 if oy < 0 else 180
+                self._emit_power_symbol(net, ex, ey, rotation)
+                continue
             justify = "left" if ox > 0 else ("right" if ox < 0 else "left")
             angle = 0 if ox >= 0 else 180
             if oy:
@@ -182,6 +202,29 @@ class SchematicWriter:
                                ["fields_autoplaced", "yes"],
                                ["effects", ["font", ["size", 1.27, 1.27]],
                                 ["justify", justify, "bottom"]], ["uuid", _uuid()]])
+
+    def _emit_power_symbol(self, net: str, x: float, y: float, rotation: int):
+        lib_id = POWER_SYMBOLS[net]
+        symbol = self._resolver.index.get(lib_id)
+        self.lib_symbols.setdefault(lib_id, symbol)
+        self._pwr_count += 1
+        ref = f"#PWR{self._pwr_count:03d}"
+        node = ["symbol", ["lib_id", Q(lib_id)], ["at", x, y, rotation], ["unit", 1],
+                ["exclude_from_sim", "no"], ["in_bom", "no"], ["on_board", "yes"], ["dnp", "no"],
+                ["uuid", _uuid()],
+                ["property", Q("Reference"), Q(ref), ["at", x, y, 0],
+                 ["effects", ["font", ["size", 1.27, 1.27]], ["hide", "yes"]]],
+                ["property", Q("Value"), Q(net), ["at", x, y + (2.0 if rotation else -2.0), 0],
+                 ["effects", ["font", ["size", 1.0, 1.0]]]],
+                ["property", Q("Footprint"), Q(""), ["at", x, y, 0],
+                 ["effects", ["font", ["size", 1.27, 1.27]], ["hide", "yes"]]],
+                ["property", Q("Datasheet"), Q(""), ["at", x, y, 0],
+                 ["effects", ["font", ["size", 1.27, 1.27]], ["hide", "yes"]]]]
+        for pin in symbol.pins:
+            node.append(["pin", Q(pin.number), ["uuid", _uuid()]])
+        node.append(["instances", ["project", Q(self.name),
+                     ["path", Q("/" + self.sch_uuid), ["reference", Q(ref)], ["unit", 1]]]])
+        self.nodes.append(node)
 
     def _emit_power_flags(self, y: float):
         """One PWR_FLAG + label per source net so ERC sees driven power nets."""

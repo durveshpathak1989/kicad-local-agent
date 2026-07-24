@@ -240,8 +240,14 @@ function collectSpec(spec) {
 async function renderDesign() {
   const d = state.design;
   if (!d) { show("dashboard"); return; }
+  let lastPayload = "";
   const refresh = async () => {
-    try { state.design = await api(`/api/designs/${d.id}`); } catch { return; }
+    let fresh;
+    try { fresh = await api(`/api/designs/${d.id}`); } catch { return; }
+    const payload = JSON.stringify(fresh);
+    if (payload === lastPayload) return;   // nothing changed - don't clobber user input
+    lastPayload = payload;
+    state.design = fresh;
     if (state.view === "design") paint();
   };
   const paint = () => {
@@ -252,6 +258,7 @@ async function renderDesign() {
     const pct = Math.round((design.progress || 0) * 100);
     const busy = ["resolving_components", "creating_schematic", "running_erc", "creating_pcb",
                   "running_drc", "reviewing_design", "applying_revision"].includes(design.state);
+    if (!busy && state.polling) { clearInterval(state.polling); state.polling = null; }
     let body = `<h2>${design.spec.project_name || "Design"}</h2>
       <div class="muted">“${design.prompt}”</div><div class="steps">${steps}</div>`;
     if (busy || (design.progress && design.progress < 1)) {

@@ -18,7 +18,7 @@ from .planner import plan
 from .review import quality_score, review_loop
 from .schwriter import write_schematic
 from .spec import (apply_defaults, blank_spec, clarification_questions,
-                   interpret_prompt, validate_spec)
+                   interpret_prompt, normalize_spec, validate_spec)
 
 STATES = ["understanding_requirements", "waiting_for_clarification", "resolving_components",
           "creating_schematic", "running_erc", "creating_pcb", "running_drc",
@@ -132,6 +132,9 @@ class DesignJob:
             spec["input_supply"] = keyword_spec["input_supply"]
         if not spec["rails"] and keyword_spec["rails"]:
             spec["rails"] = keyword_spec["rails"]
+        dropped = normalize_spec(spec)
+        for note in dropped:
+            self.log(f"Interpreter cleanup: {note}")
         self.spec = spec
         self.questions = clarification_questions(spec)
         self.state = "waiting_for_clarification" if self.questions else "resolving_components"
