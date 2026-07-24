@@ -410,6 +410,8 @@ def design_meta(job: DesignJob) -> dict:
         "interpreter": job.interpreter, "spec": job.spec,
         "questions": job.questions, "revisions": job.revisions,
         "detail": meta.get("detail", ""), "error": meta.get("error"),
+        "activity": job.activity,
+        "progress": job.PROGRESS.get(job.state, 0.0),
     }
 
 
@@ -576,6 +578,11 @@ class Handler(BaseHTTPRequestHandler):
                 job = DesignJob(job_id, prompt, RUNS / job_id,
                                 model=str(payload.get("model", "")).strip(),
                                 ollama_url=OLLAMA, kicad_cli=KICAD)
+                def _capture(state=None, detail="", **kw):
+                    meta = DESIGN_META.setdefault(job_id, {})
+                    if detail:
+                        meta["detail"] = detail
+                job.on_update = _capture
                 job.interpret()
                 DESIGNS[job_id] = job
                 return self._send(200, design_meta(job))

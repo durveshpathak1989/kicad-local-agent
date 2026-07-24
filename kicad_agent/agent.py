@@ -87,9 +87,26 @@ class DesignJob:
         self.questions: list = []
         self.revisions: list = []
         self.interpreter = "deterministic"
+        self.activity: list = []
 
-    def update(self, **kw):
-        self.on_update(state=self.state, **kw)
+    PROGRESS = {
+        "understanding_requirements": 0.10, "waiting_for_clarification": 0.15,
+        "resolving_components": 0.35, "creating_schematic": 0.55, "running_erc": 0.65,
+        "creating_pcb": 0.75, "running_drc": 0.85, "reviewing_design": 0.92,
+        "applying_revision": 0.30, "ready_for_user_review": 1.0,
+        "blocked_missing_information": 1.0,
+    }
+
+    def log(self, message: str) -> None:
+        import time as _t
+        self.activity.append({"t": round(_t.time(), 2), "state": self.state, "message": message})
+        self.activity = self.activity[-40:]
+
+    def update(self, detail: str = "", **kw):
+        if detail:
+            self.log(detail)
+        self.on_update(state=self.state, detail=detail,
+                       progress=self.PROGRESS.get(self.state, 0.0), **kw)
 
     def interpret(self) -> dict:
         self.state = "understanding_requirements"
@@ -140,6 +157,11 @@ class DesignJob:
         self.update(detail="Resolving components against library evidence")
         resolver = PartsResolver()
         plan_result = plan(self.spec, resolver)
+        self.log(f"Resolved {len(plan_result.netlist.components)} components across "
+                 f"{len(plan_result.blocks)} functional blocks: "
+                 f"{', '.join(b['name'] for b in plan_result.blocks)}")
+        for q in plan_result.open_questions:
+            self.log(f"Open question: {q}")
 
         self.state = "creating_schematic"
         self.update(detail=f"Writing native schematic ({len(plan_result.netlist.components)} components)")
@@ -151,8 +173,12 @@ class DesignJob:
                                  plan_result.blocks, self.spec["board"], resolver)
         write_project_file(project / f"{name}.kicad_pro", name, plan_result.netlist)
 
+        self.state = "running_erc"
+        self.update(detail="Checking schematic connectivity and running ERC (if KiCad present)")
+        self.state = "running_drc"
+        self.update(detail="Checking board and running DRC (if KiCad present)")
         self.state = "reviewing_design"
-        self.update(detail="Structural checks + ERC/DRC (when kicad-cli is available)")
+        self.update(detail="Reviewing findings and scoring the design")
 
         def regenerate():
             write_schematic(project / f"{name}.kicad_sch", name, plan_result.netlist, plan_result.blocks)
@@ -179,7 +205,12 @@ class DesignJob:
             "board": dict(self.spec["board"]),
         }
         self.revisions.append(manifest)
-        self.state = "ready_for_user_review" if review["status"] == "clean" else "ready_for_user_review"
+        errs = len([f for f in review["findings"] if f["severity"] == "error"])
+        warns = len([f for f in review["findings"] if f["severity"] == "warning"])
+        self.log(f"Done: {manifest['components']} components, {manifest['nets']} nets, "
+                 f"review {review['status']} ({errs} errors, {warns} warnings), "
+                 f"quality score {score['overall']}")
+        self.state = "ready_for_user_review"
         self.update(revision=manifest)
         return manifest
 

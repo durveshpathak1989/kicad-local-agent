@@ -58,6 +58,7 @@ async function renderDashboard() {
     `<span class="pill ${ok ? "ok" : warn ? "warn" : "err"}">${ok ? txtOk : txtBad}</span>`;
   main.innerHTML = `
   <h2>Dashboard</h2>
+  <div class="muted" style="margin:-8px 0 14px">Local AI copilot for PCB design — describe any board, get native, editable KiCad files.</div>
   <div class="grid">
     <div class="card"><h3>Ollama (local AI)</h3>
       <div class="big">${pill(d.ollama.online, "online", "offline", true)}</div>
@@ -88,23 +89,57 @@ async function renderDashboard() {
     </ol></div>`;
 }
 
+const STARTERS = [
+  { icon: "\u{1F50C}", title: "Voltage regulator", sub: "5 V \u2192 3.3 V power board",
+    prompt: "Create a 5V to 3.3V regulator board with an LDO, input and output capacitors, a power LED, and screw-terminal input." },
+  { icon: "\u{1F517}", title: "USB-to-UART adapter", sub: "USB-C serial bridge",
+    prompt: "Create a USB-to-UART serial adapter over USB-C with a CH340 bridge and a 4-pin UART header." },
+  { icon: "\u{1F4E1}", title: "IoT sensor board", sub: "ESP32 + I2C sensor",
+    prompt: "Create an ESP32 IoT sensor board with a BME280 environment sensor over I2C, USB-C programming, and a status LED." },
+  { icon: "\u{1F6F0}", title: "CAN node", sub: "STM32 CAN interface",
+    prompt: "Create an STM32 CAN bus node with a CAN transceiver, an SWD debug header, and 12V input." },
+  { icon: "\u{1F39B}", title: "MCU dev board", sub: "ESP32 minimum system",
+    prompt: "Create an ESP32 minimum system development board with USB-C programming, reset and boot buttons, and breakout headers." },
+  { icon: "\u{1F9ED}", title: "Motion sensor", sub: "IMU breakout",
+    prompt: "Create an ESP32 board with an MPU-6050 IMU over I2C, USB-C programming, and a status LED." },
+];
+
 async function renderNew() {
   let models = [];
   try { const d = await api("/api/diagnostics"); models = d.ollama.models || []; } catch {}
   main.innerHTML = `
-  <h2>New design</h2>
+  <h2>Design a PCB</h2>
+  <div class="muted" style="margin-bottom:14px">Describe any board in plain language, or start from a template.
+    The agent interprets the request, resolves real components, and generates native KiCad files \u2014
+    no predefined circuit list.</div>
   <div class="card">
-    <label>Describe the board you need</label>
-    <textarea id="prompt" placeholder="e.g. Create an ESP32 flight controller with an IMU, barometer, four ESC outputs, RC input, USB-C programming, battery monitoring, powered from a 2S LiPo."></textarea>
-    <div class="row">
-      <div><label>Interpreter model (optional)</label>
-        <select id="model"><option value="">Deterministic (no AI model)</option>
+    <textarea id="prompt" placeholder="Describe the board you want \u2014 e.g. \u201cA 24 V to 5 V buck converter at 3 A with input protection and a screw terminal\u201d, or \u201cAn STM32 board with CAN, I2C, and USB-C programming.\u201d"></textarea>
+    <div class="row" style="margin-top:10px">
+      <div><label>AI interpreter (optional)</label>
+        <select id="model"><option value="">Built-in interpreter (no AI model needed)</option>
         ${models.map(m => `<option ${m === state.model ? "selected" : ""}>${m}</option>`).join("")}
         </select></div>
-      <div style="align-self:end"><button class="primary" id="go">Interpret request →</button></div>
+      <div style="align-self:end"><button class="primary" id="go">Design it \u2192</button></div>
     </div>
     <div class="muted" id="msg"></div>
+  </div>
+  <h4>Or start from a template</h4>
+  <div class="grid" id="starters">
+    ${STARTERS.map((s, i) => `
+      <div class="card starter" data-i="${i}">
+        <div style="font-size:22px">${s.icon}</div>
+        <div style="font-weight:600;margin-top:4px">${s.title}</div>
+        <div class="muted">${s.sub}</div>
+      </div>`).join("")}
   </div>`;
+  document.querySelectorAll(".starter").forEach(card =>
+    card.addEventListener("click", () => {
+      const starter = STARTERS[card.dataset.i];
+      $("#prompt").value = starter.prompt;
+      $("#prompt").focus();
+      document.querySelectorAll(".starter").forEach(c => c.classList.remove("on-card"));
+      card.classList.add("on-card");
+    }));
   $("#go").onclick = async () => {
     const prompt = $("#prompt").value.trim();
     if (prompt.length < 8) { $("#msg").textContent = "Please describe the design."; return; }
@@ -150,14 +185,15 @@ function specEditor(spec, questions) {
       ${iface.map(i => chip("iface", i, spec.interfaces.includes(i))).join("")}</div>
     <label>Sensors / monitoring</label><div class="chips" id="s-sensors">
       ${sensors.map(s => chip("sensors", s, spec.sensors.includes(s))).join("")}</div>
+    <details><summary>Motor / servo / signal outputs (optional)</summary>
     <div class="row">
-      <div><label>ESC outputs</label><input id="s-esc" type="number" min="0" max="8"
+      <div><label>PWM / ESC / servo headers</label><input id="s-esc" type="number" min="0" max="8"
         value="${(spec.actuators.find(a => a.kind === "esc_outputs") || {}).count ?? 0}"></div>
-      <div><label>RC input</label><select id="s-rc">
+      <div><label>Signal input header</label><select id="s-rc">
         <option value="0">no</option>
         <option value="1" ${spec.actuators.some(a => a.kind === "rc_input") ? "selected" : ""}>yes</option>
       </select></div>
-    </div>
+    </div></details>
     <div class="row">
       <div><label>Board width mm</label><input id="s-w" type="number" value="${spec.board.width_mm}"></div>
       <div><label>Board height mm</label><input id="s-h" type="number" value="${spec.board.height_mm}"></div>
@@ -213,14 +249,25 @@ async function renderDesign() {
     const active = PIPELINE.indexOf(design.state);
     const steps = PIPELINE.map((s, i) =>
       `<span class="step ${i < active ? "done" : i === active ? "now" : ""}">${STATE_LABELS[s]}</span>`).join("");
+    const pct = Math.round((design.progress || 0) * 100);
+    const busy = ["resolving_components", "creating_schematic", "running_erc", "creating_pcb",
+                  "running_drc", "reviewing_design", "applying_revision"].includes(design.state);
     let body = `<h2>${design.spec.project_name || "Design"}</h2>
       <div class="muted">“${design.prompt}”</div><div class="steps">${steps}</div>`;
+    if (busy || (design.progress && design.progress < 1)) {
+      body += `<div class="bar" style="height:10px"><i style="width:${pct}%"></i></div>
+        <div class="muted" style="margin:-6px 0 10px">${pct}% ·
+        <b>${STATE_LABELS[design.state] || design.state}</b>${design.detail ? " — " + design.detail : ""}</div>`;
+    }
     if (design.error) body += `<div class="q">⚠ ${design.error}</div>`;
     if (design.state === "waiting_for_clarification" || (!design.revisions.length &&
         design.state === "understanding_requirements")) {
       body += specEditor(design.spec, design.questions);
-    } else if (!design.revisions.length) {
-      body += `<div class="card"><div class="muted">${design.detail || "Working…"}</div></div>`;
+    }
+    if (busy && (design.activity || []).length) {
+      const feed = design.activity.slice().reverse().map(a =>
+        `<div class="act"><span class="dot"></span>${a.message}</div>`).join("");
+      body += `<div class="card"><h3>What the agent is doing</h3>${feed}</div>`;
     }
     if (design.revisions.length) body += revisionPanel(design);
     main.innerHTML = body;

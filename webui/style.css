@@ -69,3 +69,14 @@ h4 { margin: 18px 0 6px; }
 details { margin: 10px 0; }
 summary { cursor: pointer; color: var(--dim); }
 .spacer { height: 14px; }
+
+/* activity feed + starter templates */
+.act { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 13px;
+  color: var(--text); border-bottom: 1px solid var(--line); }
+.act:last-child { border-bottom: none; }
+.act .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+  margin-top: 6px; flex: none; }
+.act:first-child .dot { animation: pulse 1.2s infinite; }
+.starter { transition: border-color .15s, transform .1s; cursor: pointer; }
+.starter:hover { border-color: var(--accent); transform: translateY(-2px); }
+.starter.on-card { border-color: var(--accent); background: #1a2233; }
