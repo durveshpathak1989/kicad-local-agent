@@ -1,0 +1,15 @@
+Reference,Value,Value status,Footprint,Manufacturer,MPN,Datasheet,DNP,Block,Notes
+C1,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,power_input,input bulk; voltage rating must exceed 5.0 V input
+C2,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,ldo_+3V3,AMS1117 datasheet typical application input capacitor
+C3,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,ldo_+3V3,AMS1117 datasheet: >=10 uF output capacitor required for stability
+D1,SS34,datasheet_confirmed,Diode_SMD:D_SMA,,,~,,power_input,Series reverse-polarity protection; one diode drop from input. Confirm current rating >= board draw.
+D2,LED_PWR,datasheet_confirmed,LED_SMD:LED_0603_1608Metric,,,~,,status_led,
+F1,polyfuse,needs_confirmation,Fuse:Fuse_1812_4532Metric,,,~,,power_input,Select hold current above total board draw; confirm at BOM review.
+H1,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+H2,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+H3,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+H4,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+J1,PWR_IN,datasheet_confirmed,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",,,~,,power_input,
+R1,0R,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,power_input,Direct feed: VIN carries the 5 V rail (0R link)
+R2,1k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,status_led,Power LED current limit
+U1,AMS1117-3.3,datasheet_confirmed,Package_TO_SOT_SMD:SOT-223-3_TabPin2,AMS,AMS1117-3.3,http://www.diodes.com/datasheets/AP1117.pdf,,ldo_+3V3,10 uF input/output capacitors per AMS1117 datasheet typical application.

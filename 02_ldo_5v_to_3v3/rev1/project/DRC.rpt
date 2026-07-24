@@ -1,0 +1,82 @@
+** Drc report for LED_Board.kicad_pcb **
+** Created on 2026-07-24T19:17:40+0000 **
+** Report includes: Errors, Warnings **
+
+** Found 3 DRC violations **
+[lib_footprint_mismatch]: Footprint 'TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal' does not match copy in library 'TerminalBlock_Phoenix'.
+    Local override; warning
+    @(38.0000 mm, 41.6000 mm): Footprint J1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(30.0000 mm, 30.0000 mm): Rectangle on Edge.Cuts
+    @(34.0000 mm, 29.8000 mm): Reference field of H1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(30.0000 mm, 30.0000 mm): Rectangle on Edge.Cuts
+    @(86.0000 mm, 29.8000 mm): Reference field of H2
+
+** Found 15 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(45.7900 mm, 48.1000 mm): Pad 2 [+3V3] of U1 on F.Cu
+    @(52.0900 mm, 48.1000 mm): Pad 2 [+3V3] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(52.0900 mm, 48.1000 mm): Pad 2 [+3V3] of U1 on F.Cu
+    @(60.6900 mm, 45.4800 mm): Pad 1 [+3V3] of C3 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(69.7075 mm, 45.2300 mm): Pad 2 [+3V3] of D2 on F.Cu
+    @(60.6900 mm, 45.4800 mm): Pad 1 [+3V3] of C3 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(45.7900 mm, 45.8000 mm): Pad 1 [GND] of U1 on F.Cu
+    @(40.5400 mm, 41.6000 mm): PTH pad 2 [GND] of J1
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(46.8450 mm, 55.0300 mm): Pad 2 [GND] of R2 on F.Cu
+    @(45.7900 mm, 45.8000 mm): Pad 1 [GND] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(57.5900 mm, 45.4800 mm): Pad 2 [GND] of C2 on F.Cu
+    @(62.5900 mm, 45.4800 mm): Pad 2 [GND] of C3 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(57.5900 mm, 45.4800 mm): Pad 2 [GND] of C2 on F.Cu
+    @(45.7900 mm, 45.8000 mm): Pad 1 [GND] of U1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(62.5900 mm, 45.4800 mm): Pad 2 [GND] of C3 on F.Cu
+    @(63.2900 mm, 38.9800 mm): Pad 2 [GND] of C1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(45.1950 mm, 55.0300 mm): Pad 1 [/LED_PWR_K] of R2 on F.Cu
+    @(68.1325 mm, 45.2300 mm): Pad 1 [/LED_PWR_K] of D2 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(45.7900 mm, 50.4000 mm): Pad 3 [/VIN] of U1 on F.Cu
+    @(55.6900 mm, 45.4800 mm): Pad 1 [/VIN] of C2 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(53.5400 mm, 39.7500 mm): Pad 1 [/VIN] of D1 on F.Cu
+    @(55.6900 mm, 45.4800 mm): Pad 1 [/VIN] of C2 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(61.3900 mm, 38.9800 mm): Pad 1 [/VIN] of C1 on F.Cu
+    @(53.5400 mm, 39.7500 mm): Pad 1 [/VIN] of D1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(66.2950 mm, 38.7300 mm): Pad 1 [/VIN] of R1 on F.Cu
+    @(61.3900 mm, 38.9800 mm): Pad 1 [/VIN] of C1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(49.6275 mm, 39.9500 mm): Pad 2 [/VIN_FUSED] of F1 on F.Cu
+    @(57.5400 mm, 39.7500 mm): Pad 2 [/VIN_FUSED] of D1 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(38.0000 mm, 41.6000 mm): PTH pad 1 [/VIN_RAW] of J1
+    @(45.3525 mm, 39.9500 mm): Pad 1 [/VIN_RAW] of F1 on F.Cu
+
+** Found 0 Footprint errors **
+
+** End of Report **

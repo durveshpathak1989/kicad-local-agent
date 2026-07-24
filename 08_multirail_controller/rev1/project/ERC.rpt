@@ -1,0 +1,15 @@
+ERC report (2026-07-24T19:17:46+0000, Encoding UTF8)
+Report includes: Errors, Warnings
+
+***** Sheet /
+[label_dangling]: Label not connected to anything
+    ; error
+    @(78.74 mm, 179.07 mm): Label 'UART1_TX'
+[label_dangling]: Label not connected to anything
+    ; error
+    @(78.74 mm, 181.61 mm): Label 'UART1_RX'
+[label_dangling]: Label not connected to anything
+    ; error
+    @(304.80 mm, 135.89 mm): Label 'NC_CAN_VREF'
+
+ ** ERC messages: 3  Errors 3  Warnings 0

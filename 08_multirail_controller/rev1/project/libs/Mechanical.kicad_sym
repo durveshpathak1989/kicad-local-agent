@@ -1,0 +1,38 @@
+(kicad_symbol_lib
+  (version 20231120)
+  (generator "kicad_local_agent")
+  (symbol
+    "MountingHole"
+    (pin_names (offset 1.016))
+    (exclude_from_sim no)
+    (in_bom yes)
+    (on_board yes)
+    (property "Reference" "H" (at 0 2.54 0) (effects (font (size 1.27 1.27))))
+    (property
+      "Value"
+      "MountingHole"
+      (at 0 -2.54 0)
+      (effects (font (size 1.27 1.27))))
+    (property
+      "Footprint"
+      ""
+      (at 0 0 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property
+      "Datasheet"
+      "~"
+      (at 0 0 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (property
+      "Description"
+      "Mounting Hole without connection"
+      (at 0 0 0)
+      (effects (font (size 1.27 1.27)) (hide yes)))
+    (symbol
+      "MountingHole_0_1"
+      (circle
+        (center 0.0 0.0)
+        (radius 1.27)
+        (stroke (width 1.27) (type default))
+        (fill (type none))))
+    (symbol "MountingHole_1_1")))

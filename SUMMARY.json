@@ -1,0 +1,101 @@
+[
+  {
+    "id": "01_led_resistor",
+    "status": "PASS",
+    "components": 11,
+    "nets": 6,
+    "score": 0.864,
+    "review": "clean",
+    "kicad_validation": "passed_except_routing",
+    "open_questions": 0,
+    "problems": []
+  },
+  {
+    "id": "02_ldo_5v_to_3v3",
+    "status": "PASS",
+    "components": 14,
+    "nets": 7,
+    "score": 0.866,
+    "review": "clean",
+    "kicad_validation": "passed_except_routing",
+    "open_questions": 0,
+    "problems": []
+  },
+  {
+    "id": "03_usb_uart_adapter",
+    "status": "PASS",
+    "components": 30,
+    "nets": 21,
+    "score": 0.853,
+    "review": "clean",
+    "kicad_validation": "passed_except_routing",
+    "open_questions": 1,
+    "problems": []
+  },
+  {
+    "id": "04_mcu_minimum",
+    "status": "PASS",
+    "components": 38,
+    "nets": 24,
+    "score": 0.854,
+    "review": "clean",
+    "kicad_validation": "passed_except_routing",
+    "open_questions": 1,
+    "problems": []
+  },
+  {
+    "id": "05_i2c_sensor",
+    "status": "PASS",
+    "components": 29,
+    "nets": 14,
+    "score": 0.873,
+    "review": "clean",
+    "kicad_validation": "passed_except_routing",
+    "open_questions": 0,
+    "problems": []
+  },
+  {
+    "id": "06_can_interface",
+    "status": "PASS",
+    "components": 33,
+    "nets": 24,
+    "score": 0.851,
+    "review": "clean",
+    "kicad_validation": "passed_except_routing",
+    "open_questions": 1,
+    "problems": []
+  },
+  {
+    "id": "07_esp32_sensor_controller",
+    "status": "PASS",
+    "components": 46,
+    "nets": 30,
+    "score": 0.855,
+    "review": "clean",
+    "kicad_validation": "passed_except_routing",
+    "open_questions": 1,
+    "problems": []
+  },
+  {
+    "id": "08_multirail_controller",
+    "status": "PASS",
+    "components": 37,
+    "nets": 25,
+    "score": 0.852,
+    "review": "clean",
+    "kicad_validation": "passed_except_routing",
+    "open_questions": 1,
+    "problems": []
+  },
+  {
+    "id": "09_flight_controller",
+    "status": "PASS",
+    "components": 56,
+    "nets": 34,
+    "score": 0.781,
+    "review": "clean",
+    "kicad_validation": "passed_except_routing",
+    "open_questions": 3,
+    "problems": []
+  }
+]

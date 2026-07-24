@@ -1,0 +1,12 @@
+ERC report (2026-07-24T19:17:40+0000, Encoding UTF8)
+Report includes: Errors, Warnings
+
+***** Sheet /
+[label_dangling]: Label not connected to anything
+    ; error
+    @(318.77 mm, 85.09 mm): Label 'I2C_SDA'
+[label_dangling]: Label not connected to anything
+    ; error
+    @(318.77 mm, 87.63 mm): Label 'I2C_SCL'
+
+ ** ERC messages: 2  Errors 2  Warnings 0

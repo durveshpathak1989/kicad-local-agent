@@ -1,0 +1,1408 @@
+(kicad_pcb
+  (version 20240108)
+  (generator "kicad_local_agent")
+  (general (thickness 1.6) (legacy_teardrops no))
+  (paper "A3")
+  (layers
+    (0 "F.Cu" signal)
+    (31 "B.Cu" signal)
+    (32 "B.Adhes" user "B.Adhesive")
+    (33 "F.Adhes" user "F.Adhesive")
+    (34 "B.Paste" user)
+    (35 "F.Paste" user)
+    (36 "B.SilkS" user "B.Silkscreen")
+    (37 "F.SilkS" user "F.Silkscreen")
+    (38 "B.Mask" user)
+    (39 "F.Mask" user)
+    (40 "Dwgs.User" user "User.Drawings")
+    (41 "Cmts.User" user "User.Comments")
+    (44 "Edge.Cuts" user)
+    (45 "Margin" user)
+    (46 "B.CrtYd" user "B.Courtyard")
+    (47 "F.CrtYd" user "F.Courtyard")
+    (48 "B.Fab" user)
+    (49 "F.Fab" user))
+  (setup
+    (pad_to_mask_clearance 0)
+    (allow_soldermask_bridges_in_footprints no))
+  (net 0 "")
+  (net 1 "+3V3")
+  (net 2 "+5V")
+  (net 3 "GND")
+  (net 4 "/LED_PWR_K")
+  (net 5 "/VIN")
+  (net 6 "/VIN_FUSED")
+  (net 7 "/VIN_RAW")
+  (footprint
+    "MountingHole:MountingHole_3.2mm_M3"
+    (layer "F.Cu")
+    (uuid fb67708c-bf3d-4dfd-b946-e84adec4514e)
+    (at 34.0 34.0 0)
+    (attr exclude_from_pos_files exclude_from_bom)
+    (descr "Mounting Hole 3.2mm, no annular, M3")
+    (tags "mounting hole 3.2mm no annular m3")
+    (fp_text
+      reference
+      "H1"
+      (at 0 -4.2)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "M3"
+      (at 0 4.2)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0.3 0)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_circle
+      (center 0 0)
+      (end 3.2 0)
+      (layer "Cmts.User")
+      (stroke (width 0.15) (type solid)))
+    (fp_circle
+      (center 0 0)
+      (end 3.45 0)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      np_thru_hole
+      circle
+      (at 0 0)
+      (size 3.2 3.2)
+      (drill 3.2)
+      (layers *.Cu *.Mask)))
+  (footprint
+    "MountingHole:MountingHole_3.2mm_M3"
+    (layer "F.Cu")
+    (uuid fbbcca93-20c0-40ab-b9cb-a89f74a9247b)
+    (at 86.0 34.0 0)
+    (attr exclude_from_pos_files exclude_from_bom)
+    (descr "Mounting Hole 3.2mm, no annular, M3")
+    (tags "mounting hole 3.2mm no annular m3")
+    (fp_text
+      reference
+      "H2"
+      (at 0 -4.2)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "M3"
+      (at 0 4.2)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0.3 0)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_circle
+      (center 0 0)
+      (end 3.2 0)
+      (layer "Cmts.User")
+      (stroke (width 0.15) (type solid)))
+    (fp_circle
+      (center 0 0)
+      (end 3.45 0)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      np_thru_hole
+      circle
+      (at 0 0)
+      (size 3.2 3.2)
+      (drill 3.2)
+      (layers *.Cu *.Mask)))
+  (footprint
+    "MountingHole:MountingHole_3.2mm_M3"
+    (layer "F.Cu")
+    (uuid a6d6d164-226c-4e51-b8af-84aeadd04336)
+    (at 34.0 71.0 0)
+    (attr exclude_from_pos_files exclude_from_bom)
+    (descr "Mounting Hole 3.2mm, no annular, M3")
+    (tags "mounting hole 3.2mm no annular m3")
+    (fp_text
+      reference
+      "H3"
+      (at 0 -4.2)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "M3"
+      (at 0 4.2)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0.3 0)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_circle
+      (center 0 0)
+      (end 3.2 0)
+      (layer "Cmts.User")
+      (stroke (width 0.15) (type solid)))
+    (fp_circle
+      (center 0 0)
+      (end 3.45 0)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      np_thru_hole
+      circle
+      (at 0 0)
+      (size 3.2 3.2)
+      (drill 3.2)
+      (layers *.Cu *.Mask)))
+  (footprint
+    "MountingHole:MountingHole_3.2mm_M3"
+    (layer "F.Cu")
+    (uuid bb780c78-8e30-4e88-b3fe-0e8792077c1d)
+    (at 86.0 71.0 0)
+    (attr exclude_from_pos_files exclude_from_bom)
+    (descr "Mounting Hole 3.2mm, no annular, M3")
+    (tags "mounting hole 3.2mm no annular m3")
+    (fp_text
+      reference
+      "H4"
+      (at 0 -4.2)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "M3"
+      (at 0 4.2)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0.3 0)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_circle
+      (center 0 0)
+      (end 3.2 0)
+      (layer "Cmts.User")
+      (stroke (width 0.15) (type solid)))
+    (fp_circle
+      (center 0 0)
+      (end 3.45 0)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      np_thru_hole
+      circle
+      (at 0 0)
+      (size 3.2 3.2)
+      (drill 3.2)
+      (layers *.Cu *.Mask)))
+  (footprint
+    "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal"
+    (layer "F.Cu")
+    (uuid b6bfea20-2204-4751-b95d-a8139063819a)
+    (at 38.0 41.6 0)
+    (descr "Terminal Block Phoenix MPT-0,5-2-2.54, 2 pins, pitch 2.54mm, size 5.54x6.2mm^2, drill diamater 1.1mm, pad diameter 2.2mm, see http://www.mouser.com/ds/2/324/ItemDetail_1725656-920552.pdf, script-generated using https://github.com/pointhi/kicad-footprint-generator/scripts/TerminalBlock_Phoenix")
+    (tags "THT Terminal Block Phoenix MPT-0,5-2-2.54 pitch 2.54mm size 5.54x6.2mm^2 drill 1.1mm pad 2.2mm")
+    (fp_text
+      reference
+      "J1"
+      (at 1.27 -4.16)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "PWR_IN"
+      (at 1.27 4.16)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_circle
+      (center 0 0)
+      (end 1.1 0)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_circle
+      (center 2.54 0)
+      (end 3.64 0)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1.5 -3.1)
+      (end 4.04 -3.1)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 4.04 -3.1)
+      (end 4.04 3.1)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 4.04 3.1)
+      (end -1 3.1)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1 3.1)
+      (end -1.5 2.6)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1.5 2.6)
+      (end -1.5 -3.1)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1.5 2.6)
+      (end 4.04 2.6)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1.56 2.6)
+      (end -0.79 2.6)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start 0.79 2.6)
+      (end 1.75 2.6)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start 3.33 2.6)
+      (end 4.1 2.6)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.5 -2.7)
+      (end 4.04 -2.7)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1.56 -2.7)
+      (end 4.1 -2.7)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.56 -3.16)
+      (end 4.1 -3.16)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.56 3.16)
+      (end -0.79 3.16)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start 0.79 3.16)
+      (end 1.75 3.16)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start 3.33 3.16)
+      (end 4.1 3.16)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.56 -3.16)
+      (end -1.56 3.16)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start 4.1 -3.16)
+      (end 4.1 3.16)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start 0.835 -0.7)
+      (end -0.701 0.835)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 0.701 -0.835)
+      (end -0.835 0.7)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 3.375 -0.7)
+      (end 1.84 0.835)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 3.241 -0.835)
+      (end 1.706 0.7)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1.8 2.66)
+      (end -1.8 3.4)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.8 3.4)
+      (end -1.3 3.4)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -2 -3.6)
+      (end -2 3.6)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -2 3.6)
+      (end 4.54 3.6)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 4.54 3.6)
+      (end 4.54 -3.6)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 4.54 -3.6)
+      (end -2 -3.6)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      thru_hole
+      rect
+      (at 0 0)
+      (size 2.2 2.2)
+      (drill 1.1)
+      (layers *.Cu *.Mask)
+      (net 7 "/VIN_RAW"))
+    (pad
+      ""
+      np_thru_hole
+      circle
+      (at 0 2.54)
+      (size 1.1 1.1)
+      (drill 1.1)
+      (layers *.Cu *.Mask))
+    (pad
+      2
+      thru_hole
+      circle
+      (at 2.54 0)
+      (size 2.2 2.2)
+      (drill 1.1)
+      (layers *.Cu *.Mask)
+      (net 3 "GND"))
+    (pad
+      ""
+      np_thru_hole
+      circle
+      (at 2.54 2.54)
+      (size 1.1 1.1)
+      (drill 1.1)
+      (layers *.Cu *.Mask))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 1.27 2)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (model
+      ${KISYS3DMOD}/TerminalBlock_Phoenix.3dshapes/TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal.wrl
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))))
+  (footprint
+    "Fuse:Fuse_1812_4532Metric"
+    (layer "F.Cu")
+    (uuid a0e100fc-157e-4b0c-95b2-5296e8215885)
+    (at 47.49 39.95 0)
+    (descr "Fuse SMD 1812 (4532 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: https://www.nikhef.nl/pub/departments/mt/projects/detectorR_D/dtddice/ERJ2G.pdf), generated with kicad-footprint-generator")
+    (tags fuse)
+    (attr smd)
+    (fp_text
+      reference
+      "F1"
+      (at 0 -2.65)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "polyfuse"
+      (at 0 2.65)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_line
+      (start -2.25 1.6)
+      (end -2.25 -1.6)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -2.25 -1.6)
+      (end 2.25 -1.6)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 2.25 -1.6)
+      (end 2.25 1.6)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 2.25 1.6)
+      (end -2.25 1.6)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1.386252 -1.71)
+      (end 1.386252 -1.71)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.386252 1.71)
+      (end 1.386252 1.71)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -2.95 1.95)
+      (end -2.95 -1.95)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -2.95 -1.95)
+      (end 2.95 -1.95)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 2.95 -1.95)
+      (end 2.95 1.95)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 2.95 1.95)
+      (end -2.95 1.95)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      smd
+      roundrect
+      (at -2.1375 0)
+      (size 1.125 3.4)
+      (layers F.Cu F.Mask F.Paste)
+      (net 7 "/VIN_RAW")
+      (roundrect_rratio 0.222222))
+    (pad
+      2
+      smd
+      roundrect
+      (at 2.1375 0)
+      (size 1.125 3.4)
+      (layers F.Cu F.Mask F.Paste)
+      (net 6 "/VIN_FUSED")
+      (roundrect_rratio 0.222222))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0 0)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (model
+      ${KISYS3DMOD}/Fuse.3dshapes/Fuse_1812_4532Metric.wrl
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))))
+  (footprint
+    "Diode_SMD:D_SMA"
+    (layer "F.Cu")
+    (uuid 4f819ea6-77a4-4486-935b-9e3c4220a098)
+    (at 55.54 39.75 0)
+    (descr "Diode SMA (DO-214AC)")
+    (tags "Diode SMA (DO-214AC)")
+    (attr smd)
+    (fp_text
+      reference
+      "D1"
+      (at 0 -2.5)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "SS34"
+      (at 0 2.6)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0 -2.5)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_line
+      (start -3.4 -1.65)
+      (end -3.4 1.65)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start 2.3 1.5)
+      (end -2.3 1.5)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -2.3 1.5)
+      (end -2.3 -1.5)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 2.3 -1.5)
+      (end 2.3 1.5)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 2.3 -1.5)
+      (end -2.3 -1.5)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -3.5 -1.75)
+      (end 3.5 -1.75)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 3.5 -1.75)
+      (end 3.5 1.75)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 3.5 1.75)
+      (end -3.5 1.75)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -3.5 1.75)
+      (end -3.5 -1.75)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -0.64944 0.00102)
+      (end -1.55114 0.00102)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 0.50118 0.00102)
+      (end 1.4994 0.00102)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.64944 -0.79908)
+      (end -0.64944 0.80112)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 0.50118 0.75032)
+      (end 0.50118 -0.79908)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.64944 0.00102)
+      (end 0.50118 0.75032)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.64944 0.00102)
+      (end 0.50118 -0.79908)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -3.4 1.65)
+      (end 2 1.65)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -3.4 -1.65)
+      (end 2 -1.65)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (pad
+      1
+      smd
+      rect
+      (at -2 0)
+      (size 2.5 1.8)
+      (layers F.Cu F.Paste F.Mask)
+      (net 5 "/VIN"))
+    (pad
+      2
+      smd
+      rect
+      (at 2 0)
+      (size 2.5 1.8)
+      (layers F.Cu F.Paste F.Mask)
+      (net 6 "/VIN_FUSED"))
+    (model
+      ${KISYS3DMOD}/Diode_SMD.3dshapes/D_SMA.wrl
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))))
+  (footprint
+    "Capacitor_SMD:C_0805_2012Metric"
+    (layer "F.Cu")
+    (uuid e8e1b192-0727-4ade-8ca0-7ccf36bc29cf)
+    (at 62.34 38.98 0)
+    (descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
+    (tags capacitor)
+    (attr smd)
+    (fp_text
+      reference
+      "C1"
+      (at 0 -1.68)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "10u"
+      (at 0 1.68)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_line
+      (start -1 0.625)
+      (end -1 -0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1 -0.625)
+      (end 1 -0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 1 -0.625)
+      (end 1 0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 1 0.625)
+      (end -1 0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.261252 -0.735)
+      (end 0.261252 -0.735)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -0.261252 0.735)
+      (end 0.261252 0.735)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.7 0.98)
+      (end -1.7 -0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -1.7 -0.98)
+      (end 1.7 -0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.7 -0.98)
+      (end 1.7 0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.7 0.98)
+      (end -1.7 0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      smd
+      roundrect
+      (at -0.95 0)
+      (size 1 1.45)
+      (layers F.Cu F.Mask F.Paste)
+      (net 5 "/VIN")
+      (roundrect_rratio 0.25))
+    (pad
+      2
+      smd
+      roundrect
+      (at 0.95 0)
+      (size 1 1.45)
+      (layers F.Cu F.Mask F.Paste)
+      (net 3 "GND")
+      (roundrect_rratio 0.25))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0 0)
+      (layer "F.Fab")
+      (effects (font (size 0.5 0.5) (thickness 0.08))))
+    (model
+      ${KISYS3DMOD}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))))
+  (footprint
+    "Resistor_SMD:R_0603_1608Metric"
+    (layer "F.Cu")
+    (uuid 69ea6b5a-49df-45a3-8bd8-7d40785210ba)
+    (at 67.12 38.73 0)
+    (descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
+    (tags resistor)
+    (attr smd)
+    (fp_text
+      reference
+      "R1"
+      (at 0 -1.43)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "0R"
+      (at 0 1.43)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_line
+      (start -0.8 0.4125)
+      (end -0.8 -0.4125)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.8 -0.4125)
+      (end 0.8 -0.4125)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 0.8 -0.4125)
+      (end 0.8 0.4125)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 0.8 0.4125)
+      (end -0.8 0.4125)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.237258 -0.5225)
+      (end 0.237258 -0.5225)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -0.237258 0.5225)
+      (end 0.237258 0.5225)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.48 0.73)
+      (end -1.48 -0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -1.48 -0.73)
+      (end 1.48 -0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.48 -0.73)
+      (end 1.48 0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.48 0.73)
+      (end -1.48 0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      smd
+      roundrect
+      (at -0.825 0)
+      (size 0.8 0.95)
+      (layers F.Cu F.Mask F.Paste)
+      (net 5 "/VIN")
+      (roundrect_rratio 0.25))
+    (pad
+      2
+      smd
+      roundrect
+      (at 0.825 0)
+      (size 0.8 0.95)
+      (layers F.Cu F.Mask F.Paste)
+      (net 2 "+5V")
+      (roundrect_rratio 0.25))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0 0)
+      (layer "F.Fab")
+      (effects (font (size 0.4 0.4) (thickness 0.06))))
+    (model
+      ${KISYS3DMOD}/Resistor_SMD.3dshapes/R_0603_1608Metric.wrl
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))))
+  (footprint
+    "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
+    (layer "F.Cu")
+    (uuid bcd415e4-d085-434d-b22e-2c47f112a0d8)
+    (at 48.94 48.1 0)
+    (descr "module CMS SOT223 4 pins")
+    (tags "CMS SOT")
+    (attr smd)
+    (fp_text
+      reference
+      "U1"
+      (at 0 -4.5)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "AMS1117-3.3"
+      (at 0 4.5)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0 0 90)
+      (layer "F.Fab")
+      (effects (font (size 0.8 0.8) (thickness 0.12))))
+    (fp_line
+      (start 1.91 3.41)
+      (end 1.91 2.15)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start 1.91 -3.41)
+      (end 1.91 -2.15)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start 4.4 -3.6)
+      (end -4.4 -3.6)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 4.4 3.6)
+      (end 4.4 -3.6)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -4.4 3.6)
+      (end 4.4 3.6)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -4.4 -3.6)
+      (end -4.4 3.6)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -1.85 -2.35)
+      (end -0.85 -3.35)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1.85 -2.35)
+      (end -1.85 3.35)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1.85 3.41)
+      (end 1.91 3.41)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -0.85 -3.35)
+      (end 1.85 -3.35)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -4.1 -3.41)
+      (end 1.91 -3.41)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.85 3.35)
+      (end 1.85 3.35)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 1.85 -3.35)
+      (end 1.85 3.35)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (pad
+      2
+      smd
+      rect
+      (at 3.15 0)
+      (size 2 3.8)
+      (layers F.Cu F.Paste F.Mask)
+      (net 1 "+3V3"))
+    (pad
+      2
+      smd
+      rect
+      (at -3.15 0)
+      (size 2 1.5)
+      (layers F.Cu F.Paste F.Mask)
+      (net 1 "+3V3"))
+    (pad
+      3
+      smd
+      rect
+      (at -3.15 2.3)
+      (size 2 1.5)
+      (layers F.Cu F.Paste F.Mask)
+      (net 5 "/VIN"))
+    (pad
+      1
+      smd
+      rect
+      (at -3.15 -2.3)
+      (size 2 1.5)
+      (layers F.Cu F.Paste F.Mask)
+      (net 3 "GND"))
+    (model
+      ${KISYS3DMOD}/Package_TO_SOT_SMD.3dshapes/SOT-223.wrl
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))))
+  (footprint
+    "Capacitor_SMD:C_0805_2012Metric"
+    (layer "F.Cu")
+    (uuid 4aa969fe-f0b0-4b54-8b5f-cb363feb96f5)
+    (at 56.64 45.48 0)
+    (descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
+    (tags capacitor)
+    (attr smd)
+    (fp_text
+      reference
+      "C2"
+      (at 0 -1.68)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "10u"
+      (at 0 1.68)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_line
+      (start -1 0.625)
+      (end -1 -0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1 -0.625)
+      (end 1 -0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 1 -0.625)
+      (end 1 0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 1 0.625)
+      (end -1 0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.261252 -0.735)
+      (end 0.261252 -0.735)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -0.261252 0.735)
+      (end 0.261252 0.735)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.7 0.98)
+      (end -1.7 -0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -1.7 -0.98)
+      (end 1.7 -0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.7 -0.98)
+      (end 1.7 0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.7 0.98)
+      (end -1.7 0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      smd
+      roundrect
+      (at -0.95 0)
+      (size 1 1.45)
+      (layers F.Cu F.Mask F.Paste)
+      (net 5 "/VIN")
+      (roundrect_rratio 0.25))
+    (pad
+      2
+      smd
+      roundrect
+      (at 0.95 0)
+      (size 1 1.45)
+      (layers F.Cu F.Mask F.Paste)
+      (net 3 "GND")
+      (roundrect_rratio 0.25))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0 0)
+      (layer "F.Fab")
+      (effects (font (size 0.5 0.5) (thickness 0.08))))
+    (model
+      ${KISYS3DMOD}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))))
+  (footprint
+    "Capacitor_SMD:C_0805_2012Metric"
+    (layer "F.Cu")
+    (uuid 5cbef4f0-88ec-4243-b109-2fdc81d859e4)
+    (at 61.64 45.48 0)
+    (descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
+    (tags capacitor)
+    (attr smd)
+    (fp_text
+      reference
+      "C3"
+      (at 0 -1.68)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "10u"
+      (at 0 1.68)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_line
+      (start -1 0.625)
+      (end -1 -0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -1 -0.625)
+      (end 1 -0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 1 -0.625)
+      (end 1 0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 1 0.625)
+      (end -1 0.625)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.261252 -0.735)
+      (end 0.261252 -0.735)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -0.261252 0.735)
+      (end 0.261252 0.735)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.7 0.98)
+      (end -1.7 -0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -1.7 -0.98)
+      (end 1.7 -0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.7 -0.98)
+      (end 1.7 0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.7 0.98)
+      (end -1.7 0.98)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      smd
+      roundrect
+      (at -0.95 0)
+      (size 1 1.45)
+      (layers F.Cu F.Mask F.Paste)
+      (net 1 "+3V3")
+      (roundrect_rratio 0.25))
+    (pad
+      2
+      smd
+      roundrect
+      (at 0.95 0)
+      (size 1 1.45)
+      (layers F.Cu F.Mask F.Paste)
+      (net 3 "GND")
+      (roundrect_rratio 0.25))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0 0)
+      (layer "F.Fab")
+      (effects (font (size 0.5 0.5) (thickness 0.08))))
+    (model
+      ${KISYS3DMOD}/Capacitor_SMD.3dshapes/C_0805_2012Metric.wrl
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))))
+  (footprint
+    "LED_SMD:LED_0603_1608Metric"
+    (layer "F.Cu")
+    (uuid 3098b624-cf26-4d16-8f5a-342f9790de59)
+    (at 68.92 45.23 0)
+    (descr "LED SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: http://www.tortai-tech.com/upload/download/2011102023233369053.pdf), generated with kicad-footprint-generator")
+    (tags LED)
+    (attr smd)
+    (fp_text
+      reference
+      "D2"
+      (at 0 -1.43)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "LED_PWR"
+      (at 0 1.43)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_line
+      (start 0.8 -0.4)
+      (end -0.5 -0.4)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.5 -0.4)
+      (end -0.8 -0.1)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.8 -0.1)
+      (end -0.8 0.4)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.8 0.4)
+      (end 0.8 0.4)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 0.8 0.4)
+      (end 0.8 -0.4)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 0.8 -0.735)
+      (end -1.485 -0.735)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.485 -0.735)
+      (end -1.485 0.735)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.485 0.735)
+      (end 0.8 0.735)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.48 0.73)
+      (end -1.48 -0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -1.48 -0.73)
+      (end 1.48 -0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.48 -0.73)
+      (end 1.48 0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.48 0.73)
+      (end -1.48 0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      smd
+      roundrect
+      (at -0.7875 0)
+      (size 0.875 0.95)
+      (layers F.Cu F.Mask F.Paste)
+      (net 4 "/LED_PWR_K")
+      (roundrect_rratio 0.25))
+    (pad
+      2
+      smd
+      roundrect
+      (at 0.7875 0)
+      (size 0.875 0.95)
+      (layers F.Cu F.Mask F.Paste)
+      (net 1 "+3V3")
+      (roundrect_rratio 0.25))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0 0)
+      (layer "F.Fab")
+      (effects (font (size 0.4 0.4) (thickness 0.06))))
+    (model
+      ${KISYS3DMOD}/LED_SMD.3dshapes/LED_0603_1608Metric.wrl
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))))
+  (footprint
+    "Resistor_SMD:R_0603_1608Metric"
+    (layer "F.Cu")
+    (uuid 56e9009f-3e53-42da-9c66-f89361c43d57)
+    (at 46.02 55.03 0)
+    (descr "Resistor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC_7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
+    (tags resistor)
+    (attr smd)
+    (fp_text
+      reference
+      "R2"
+      (at 0 -1.43)
+      (layer "F.SilkS")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_text
+      value
+      "1k"
+      (at 0 1.43)
+      (layer "F.Fab")
+      (effects (font (size 1 1) (thickness 0.15))))
+    (fp_line
+      (start -0.8 0.4125)
+      (end -0.8 -0.4125)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.8 -0.4125)
+      (end 0.8 -0.4125)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 0.8 -0.4125)
+      (end 0.8 0.4125)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start 0.8 0.4125)
+      (end -0.8 0.4125)
+      (layer "F.Fab")
+      (stroke (width 0.1) (type solid)))
+    (fp_line
+      (start -0.237258 -0.5225)
+      (end 0.237258 -0.5225)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -0.237258 0.5225)
+      (end 0.237258 0.5225)
+      (layer "F.SilkS")
+      (stroke (width 0.12) (type solid)))
+    (fp_line
+      (start -1.48 0.73)
+      (end -1.48 -0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start -1.48 -0.73)
+      (end 1.48 -0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.48 -0.73)
+      (end 1.48 0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (fp_line
+      (start 1.48 0.73)
+      (end -1.48 0.73)
+      (layer "F.CrtYd")
+      (stroke (width 0.05) (type solid)))
+    (pad
+      1
+      smd
+      roundrect
+      (at -0.825 0)
+      (size 0.8 0.95)
+      (layers F.Cu F.Mask F.Paste)
+      (net 4 "/LED_PWR_K")
+      (roundrect_rratio 0.25))
+    (pad
+      2
+      smd
+      roundrect
+      (at 0.825 0)
+      (size 0.8 0.95)
+      (layers F.Cu F.Mask F.Paste)
+      (net 3 "GND")
+      (roundrect_rratio 0.25))
+    (fp_text
+      user
+      "${REFERENCE}"
+      (at 0 0)
+      (layer "F.Fab")
+      (effects (font (size 0.4 0.4) (thickness 0.06))))
+    (model
+      ${KISYS3DMOD}/Resistor_SMD.3dshapes/R_0603_1608Metric.wrl
+      (offset (xyz 0 0 0))
+      (scale (xyz 1 1 1))
+      (rotate (xyz 0 0 0))))
+  (gr_rect
+    (start 30.0 30.0)
+    (end 90.0 75.0)
+    (stroke (width 0.1) (type default))
+    (fill none)
+    (layer "Edge.Cuts")
+    (uuid 77d73ec3-bf7f-4056-9651-216781beb915))
+  (gr_text
+    "LED_Board - PROTOTYPE - unrouted signals remain"
+    (at 60.0 79.0 0)
+    (layer "Cmts.User")
+    (uuid 22ab4957-2d39-4059-82f8-cf02e967faeb)
+    (effects (font (size 1.0 1.0) (thickness 0.15))))
+  (zone
+    (net 3)
+    (net_name "GND")
+    (layer "B.Cu")
+    (uuid 774183c6-130a-4ede-af0f-6726132abcb4)
+    (hatch edge 0.5)
+    (connect_pads (clearance 0.3))
+    (min_thickness 0.25)
+    (filled_areas_thickness no)
+    (fill yes (thermal_gap 0.5) (thermal_bridge_width 0.5))
+    (polygon
+      (pts (xy 30.0 30.0) (xy 90.0 30.0) (xy 90.0 75.0) (xy 30.0 75.0)))))

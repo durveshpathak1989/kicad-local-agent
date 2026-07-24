@@ -1,0 +1,17 @@
+{
+  "status": "failed",
+  "kicad_cli": "/usr/bin/kicad-cli",
+  "checks": {
+    "erc": {
+      "exit_code": 5,
+      "stdout": "Found 1 violations\nSaved ERC Report to ERC.rpt\n",
+      "stderr": ""
+    },
+    "drc": {
+      "exit_code": 5,
+      "stdout": "Found 25 violations\nFound 144 unconnected items\nFound 29 schematic parity issues\nSaved DRC Report to DRC.rpt\n",
+      "stderr": ""
+    }
+  },
+  "timestamp": 1784920668.6839917
+}

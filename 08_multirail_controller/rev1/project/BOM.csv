@@ -1,0 +1,38 @@
+Reference,Value,Value status,Footprint,Manufacturer,MPN,Datasheet,DNP,Block,Notes
+C1,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,power_input,input bulk; voltage rating must exceed 5.0 V input
+C10,20p,needs_confirmation,Capacitor_SMD:C_0603_1608Metric,,,~,,mcu_stm32,Load capacitor: confirm against the chosen crystal's CL specification
+C11,20p,needs_confirmation,Capacitor_SMD:C_0603_1608Metric,,,~,,mcu_stm32,Load capacitor: confirm against the chosen crystal's CL specification
+C12,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,can,decoupling U3
+C2,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,ldo_+3V3,AMS1117 datasheet typical application input capacitor
+C3,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,ldo_+3V3,AMS1117 datasheet: >=10 uF output capacitor required for stability
+C4,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,mcu_stm32,VDD decoupling for U2
+C5,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,mcu_stm32,VDD decoupling for U2
+C6,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,mcu_stm32,VDD decoupling for U2
+C7,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,mcu_stm32,bulk decoupling
+C8,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,mcu_stm32,VDDA filter (with ferrite recommended)
+C9,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,mcu_stm32,NRST capacitor per ST hardware guidelines
+D1,SS34,datasheet_confirmed,Diode_SMD:D_SMA,,,~,,power_input,Series reverse-polarity protection; one diode drop from input. Confirm current rating >= board draw.
+D2,LED_STATUS,datasheet_confirmed,LED_SMD:LED_0603_1608Metric,,,~,,status_led,
+D3,LED_PWR,datasheet_confirmed,LED_SMD:LED_0603_1608Metric,,,~,,status_led,
+F1,polyfuse,needs_confirmation,Fuse:Fuse_1812_4532Metric,,,~,,power_input,Select hold current above total board draw; confirm at BOM review.
+H1,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+H2,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+H3,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+H4,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+J1,PWR_IN,datasheet_confirmed,"TerminalBlock_Phoenix:TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",,,~,,power_input,
+J2,I2C,datasheet_confirmed,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,,,~,,i2c_bus,
+J3,CAN,datasheet_confirmed,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical,,,~,,can,
+J4,SWD,datasheet_confirmed,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,,,~,,swd_header,
+R1,0R,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,power_input,Direct feed: VIN carries the 5 V rail (0R link)
+R2,10k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,mcu_stm32,BOOT0 pull-down: boot from flash
+R3,4.7k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,i2c_bus,I2C pull-up (100 kHz-400 kHz typical bus)
+R4,4.7k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,i2c_bus,I2C pull-up
+R5,10k,datasheet_confirmed,Resistor_SMD:R_0603_1608Metric,,,~,,can,SN65HVD230 datasheet: Rs slope-control resistor
+R6,120R,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,DNP,can,Bus termination - fit only at bus ends (marked DNP by default)
+R7,1k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,status_led,LED current limit ~1-2 mA at 3.3 V
+R8,1k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,status_led,Power LED current limit
+SW1,RESET,datasheet_confirmed,Button_Switch_SMD:SW_SPST_PTS645,,,~,,mcu_stm32,
+U1,AMS1117-3.3,datasheet_confirmed,Package_TO_SOT_SMD:SOT-223-3_TabPin2,AMS,AMS1117-3.3,http://www.diodes.com/datasheets/AP1117.pdf,,ldo_+3V3,10 uF input/output capacitors per AMS1117 datasheet typical application.
+U2,STM32F103C8T6,datasheet_confirmed,Package_QFP:LQFP-48_7x7mm_P0.5mm,STMicroelectronics,STM32F103C8T6,http://www.st.com/st-web-ui/static/active/en/resource/technical/document/datasheet/CD00161566.pdf,,mcu_stm32,
+U3,SN65HVD230DR,datasheet_confirmed,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,Texas Instruments,SN65HVD230DR,http://www.ti.com/lit/ds/symlink/sn65hvd230.pdf,,can,
+Y1,8MHz,datasheet_confirmed,Crystal:Crystal_SMD_HC49-SD,,,~,,mcu_stm32,"HSE crystal, required for crystal-accurate clocking/USB"

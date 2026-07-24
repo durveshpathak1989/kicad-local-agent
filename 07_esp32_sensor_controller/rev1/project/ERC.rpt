@@ -1,0 +1,13 @@
+ERC report (2026-07-24T19:17:45+0000, Encoding UTF8)
+Report includes: Errors, Warnings
+
+***** Sheet /
+[label_dangling]: Label not connected to anything
+    ; error
+    @(264.16 mm, 229.87 mm): Label 'NC_CAN_VREF'
+[pin_to_pin]: Pins of type Bidirectional and Power output are connected
+    ; warning
+    @(119.38 mm, 326.39 mm): Symbol U5 Pin 5 [SDO, Bidirectional, Line]
+    @(31.75 mm, 265.43 mm): Symbol #FLG_GND0101 Pin 1 [pwr, Power output, Line]
+
+ ** ERC messages: 2  Errors 1  Warnings 1

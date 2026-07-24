@@ -1,0 +1,39 @@
+Reference,Value,Value status,Footprint,Manufacturer,MPN,Datasheet,DNP,Block,Notes
+C1,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,ldo_+3V3,AMS1117 datasheet typical application input capacitor
+C10,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,sensor_mpu6050,MPU-6050 datasheet: REGOUT bypass 0.1 uF
+C11,2.2n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,sensor_mpu6050,MPU-6050 datasheet: charge-pump capacitor 2.2 nF
+C12,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,sensor_mpu6050,decoupling U4
+C13,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,sensor_mpu6050,bulk U4
+C2,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,ldo_+3V3,AMS1117 datasheet: >=10 uF output capacitor required for stability
+C3,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,mcu_esp32,decoupling for U2
+C4,10u,datasheet_confirmed,Capacitor_SMD:C_0805_2012Metric,,,~,,mcu_esp32,bulk for U2
+C5,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,mcu_esp32,EN RC delay per Espressif hardware design guidelines
+C6,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,usb_uart,decoupling U3
+C7,100n,datasheet_confirmed,Capacitor_SMD:C_0603_1608Metric,,,~,,usb_uart,CH340 datasheet: V3 decoupling in 5 V operation
+C8,22p,needs_confirmation,Capacitor_SMD:C_0603_1608Metric,,,~,,usb_uart,Crystal load capacitor - confirm against crystal CL
+C9,22p,needs_confirmation,Capacitor_SMD:C_0603_1608Metric,,,~,,usb_uart,Crystal load capacitor - confirm against crystal CL
+D1,LED_STATUS,datasheet_confirmed,LED_SMD:LED_0603_1608Metric,,,~,,status_led,
+D2,LED_PWR,datasheet_confirmed,LED_SMD:LED_0603_1608Metric,,,~,,status_led,
+H1,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+H2,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+H3,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+H4,M3,datasheet_confirmed,MountingHole:MountingHole_3.2mm_M3,,,~,,mechanical,
+J1,USB-C,datasheet_confirmed,Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12,HRO,TYPE-C-31-M-12,https://www.usb.org/sites/default/files/documents/usb_type-c.zip,,usb_c,
+J2,I2C,datasheet_confirmed,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,,,~,,i2c_bus,
+J3,UART,datasheet_confirmed,Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical,,,~,,uart_header,
+J4,PROG,datasheet_confirmed,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical,,,~,,prog_header,
+R1,5.1k,datasheet_confirmed,Resistor_SMD:R_0603_1608Metric,,,~,,usb_c,USB Type-C spec: Rd 5.1k on CC1 for sink (UFP)
+R2,5.1k,datasheet_confirmed,Resistor_SMD:R_0603_1608Metric,,,~,,usb_c,USB Type-C spec: Rd 5.1k on CC2 for sink (UFP)
+R3,10k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,mcu_esp32,EN pull-up per Espressif hardware design guidelines
+R4,10k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,mcu_esp32,IO0 boot strap pull-up; hold low at reset to enter download mode
+R5,4.7k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,i2c_bus,I2C pull-up (100 kHz-400 kHz typical bus)
+R6,4.7k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,i2c_bus,I2C pull-up
+R7,1k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,status_led,LED current limit ~1-2 mA at 3.3 V
+R8,1k,design_practice,Resistor_SMD:R_0603_1608Metric,,,~,,status_led,Power LED current limit
+SW1,RESET,datasheet_confirmed,Button_Switch_SMD:SW_SPST_PTS645,,,~,,mcu_esp32,
+SW2,BOOT,datasheet_confirmed,Button_Switch_SMD:SW_SPST_PTS645,,,~,,mcu_esp32,
+U1,AMS1117-3.3,datasheet_confirmed,Package_TO_SOT_SMD:SOT-223-3_TabPin2,AMS,AMS1117-3.3,http://www.diodes.com/datasheets/AP1117.pdf,,ldo_+3V3,10 uF input/output capacitors per AMS1117 datasheet typical application.
+U2,ESP32-WROOM-32,datasheet_confirmed,RF_Module:ESP32-WROOM-32,Espressif,ESP32-WROOM-32,https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf,,mcu_esp32,3.3 V only. EN pull-up + boot strapping per Espressif hardware design guidelines.
+U3,CH340G,datasheet_confirmed,Package_SO:SOIC-16_3.9x9.9mm_P1.27mm,WCH,CH340G,http://www.datasheet5.com/pdf-local-2195953,,usb_uart,Requires 12 MHz crystal per datasheet.
+U4,MPU-6050,datasheet_confirmed,Sensor_Motion:InvenSense_QFN-24_4x4mm_P0.5mm,InvenSense,MPU-6050,https://store.invensense.com/datasheets/invensense/MPU-6050_DataSheet_V3%204.pdf,,sensor_mpu6050,
+Y1,12MHz,datasheet_confirmed,Crystal:Crystal_SMD_HC49-SD,,,~,,usb_uart,CH340G requires an external 12 MHz crystal (datasheet)
