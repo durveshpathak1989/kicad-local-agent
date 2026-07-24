@@ -58,7 +58,7 @@ def structural_checks(project: Path, netlist: Netlist, plan_result) -> list[dict
         for pad in find_all(fp, "pad"):
             net = find_one(pad, "net")
             if net:
-                pad_nets.add(str(net[2]).strip('"'))
+                pad_nets.add(str(net[2]).strip('"').lstrip("/"))
     expected_on_pcb = {n for n, pins in netlist.nets.items() if len(pins) >= 2}
     missing = sorted(expected_on_pcb - pad_nets)
     if missing:
@@ -125,7 +125,21 @@ def review_loop(project: Path, netlist: Netlist, plan_result, kicad_cli, regener
     for iteration in range(1, MAX_ITERATIONS + 1):
         findings = structural_checks(project, netlist, plan_result)
         kicad = run_kicad_validation(project, kicad_cli) if kicad_cli else {"status": "not_run", "reason": "kicad-cli not found"}
-        findings.extend(parse_kicad_reports(project))
+        kicad_findings = parse_kicad_reports(project)
+        # unrouted connections are expected output (routing is left to the user);
+        # report them, but do not let them alone mark the run as failed
+        for finding in kicad_findings:
+            if "unconnected_items" in finding["check"]:
+                finding["severity"] = "warning"
+                finding["message"] = "(expected - routing left for KiCad) " + finding["message"]
+        if kicad.get("status") == "failed":
+            hard = [f for f in kicad_findings
+                    if f["severity"] == "error" and f["check"].startswith(("erc", "drc"))]
+            if not hard:
+                kicad["status"] = "passed_except_routing"
+                kicad["note"] = ("ERC clean; DRC violations limited to unrouted connections, "
+                                  "which are intentionally left for interactive routing")
+        findings.extend(kicad_findings)
         errors = [f for f in findings if f["severity"] == "error"]
         history.append({"iteration": iteration, "errors": len(errors),
                         "warnings": len(findings) - len(errors),

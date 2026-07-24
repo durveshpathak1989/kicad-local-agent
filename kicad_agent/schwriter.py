@@ -230,9 +230,18 @@ class SchematicWriter:
         """One PWR_FLAG + label per source net so ERC sees driven power nets."""
         from .parts import PartsResolver
         resolver = PartsResolver()
+        def has_driver(net):
+            for ref, pin_number in self.netlist.nets.get(net, []):
+                comp = self.netlist.by_ref(ref)
+                if comp is None:
+                    continue
+                for pin in comp.part.symbol.pins:
+                    if pin.number == pin_number and pin.etype == "power_out":
+                        return True
+            return False
         flag_nets = [n for n in sorted(self.netlist.power_nets)
                      if (n in ("GND", "VIN", "VBUS") or n.startswith("+"))
-                     and self.netlist.nets.get(n)]
+                     and self.netlist.nets.get(n) and not has_driver(n)]
         if not flag_nets:
             return
         y = min(y, SHEET_H - MARGIN - 12)

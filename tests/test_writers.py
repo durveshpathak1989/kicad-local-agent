@@ -51,7 +51,7 @@ class WriterTests(unittest.TestCase):
             for pad in find_all(fp, "pad"):
                 net = find_one(pad, "net")
                 if net:
-                    netted.add(str(net[2]).strip('"'))
+                    netted.add(str(net[2]).strip('"').lstrip("/"))
         expected = {n for n, pins in self.result.netlist.nets.items() if len(pins) >= 2}
         self.assertTrue(expected.issubset(netted), expected - netted)
         self.assertTrue(find_all(node, "gr_rect"))

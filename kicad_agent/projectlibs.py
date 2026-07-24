@@ -43,18 +43,21 @@ def write_project_libraries(project: Path, netlist: Netlist, resolver) -> dict:
     (project / "sym-lib-table").write_text(dumps(sym_table) + "\n")
 
     # ---- footprint libraries: copy used .kicad_mod into per-lib .pretty dirs
+    from .pcbwriter import FootprintStore
+    store = FootprintStore(resolver)
     fp_libs = set()
     for comp in netlist.components:
         footprint = comp.part.footprint
         if not footprint:
             continue
         lib, _, name = footprint.partition(":")
-        source = resolver.footprint_path(footprint)
-        if source is None:
+        if resolver.footprint_path(footprint) is None:
             continue
+        node = store.get(footprint)
+        node[1] = Q(name)  # bare name inside a .pretty library
         dest = libs_dir / f"{lib}.pretty" / f"{name}.kicad_mod"
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(source.read_text(errors="replace"))
+        dest.write_text(dumps(node) + "\n")
         fp_libs.add(lib)
     fp_table = ["fp_lib_table", ["version", 7]]
     for lib in sorted(fp_libs):

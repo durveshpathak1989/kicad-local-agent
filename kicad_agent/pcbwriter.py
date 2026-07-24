@@ -159,6 +159,10 @@ class PcbWriter:
                 f"Board auto-grown to {width} x {height} mm to fit all footprints without overlap; "
                 "confirm mechanical constraints")
             self.board["width_mm"], self.board["height_mm"] = width, height
+        # KiCad names root-sheet local-label nets "/<name>"; power-symbol nets stay global
+        GLOBAL_NETS = {"GND", "+3V3", "+5V", "VBUS"}
+        self.net_alias = {n: (n if n in GLOBAL_NETS else "/" + n)
+                          for n in self.netlist.nets}
         net_ids = {"": 0}
         for i, net in enumerate(sorted(self.netlist.nets), start=1):
             net_ids[net] = i
@@ -169,7 +173,7 @@ class PcbWriter:
                 ["setup", ["pad_to_mask_clearance", 0],
                  ["allow_soldermask_bridges_in_footprints", "no"]]]
         for net, nid in sorted(net_ids.items(), key=lambda kv: kv[1]):
-            root.append(["net", nid, Q(net)])
+            root.append(["net", nid, Q(self.net_alias.get(net, net))])
 
         for comp, (x, y, rot) in trial:
             root.append(self._footprint(comp, x, y, rot, net_ids))
@@ -180,7 +184,7 @@ class PcbWriter:
                      ["layer", Q("Edge.Cuts")], ["uuid", _uuid()]])
         root.append(["gr_text", Q(f"{self.name} - PROTOTYPE - unrouted signals remain"),
                      ["at", round(ox + width / 2, 2), round(oy + height + 4, 2), 0],
-                     ["layer", Q("F.SilkS")], ["uuid", _uuid()],
+                     ["layer", Q("Cmts.User")], ["uuid", _uuid()],
                      ["effects", ["font", ["size", 1.0, 1.0], ["thickness", 0.15]]]])
         if "GND" in net_ids:
             root.append(self._zone("GND", net_ids["GND"], "B.Cu", width, height))
@@ -298,7 +302,7 @@ class PcbWriter:
             if net and net in net_ids:
                 size_index = next((i for i, c in enumerate(pad)
                                    if isinstance(c, list) and c[0] == "layers"), len(pad))
-                pad.insert(size_index + 1, ["net", net_ids[net], Q(net)])
+                pad.insert(size_index + 1, ["net", net_ids[net], Q(self.net_alias.get(net, net))])
         return node
 
     def _zone(self, net, nid, layer, width, height):
